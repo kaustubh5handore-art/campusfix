@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CampusFix — Student Life, Reimagined</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#04060f;--surface:#080c1a;--card:#0d1226;--cardhi:#111830;
+  --border:rgba(255,255,255,0.07);--borderact:rgba(99,179,255,0.28);
+  --orange:#ff6b2b;--blue:#3b9eff;--cyan:#00e5ff;--violet:#a855f7;
+  --green:#10f5a0;--gold:#fbbf24;--pink:#f472b6;
+  --text:#f0f4ff;--muted:rgba(240,244,255,0.48);--dim:rgba(240,244,255,0.2);
+  --head:'Clash Display',sans-serif;--body:'Cabinet Grotesk',sans-serif;--serif:'Instrument Serif',serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);overflow-x:hidden;cursor:none}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9990;opacity:0.45}
+
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;background:var(--orange);border-radius:50%;pointer-events:none;z-index:9999;transition:transform .1s,background .2s;transform:translate(-50%,-50%);mix-blend-mode:difference}
+#cur2{position:fixed;width:34px;height:34px;border:1.5px solid rgba(255,107,43,0.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s}
+
+/* ══ NAV ══ */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:0 4%;height:70px;display:flex;align-items:center;justify-content:space-between;transition:all .3s}
+nav.scrolled{background:rgba(4,6,15,0.94);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.logo{font-family:var(--head);font-size:1.45rem;font-weight:700;letter-spacing:-1px;display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text)}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--orange),#ff8c42);border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(255,107,43,0.4)}
+.logo span{color:var(--orange)}
+.nav-center{display:flex;gap:2px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:40px;padding:5px}
+.nav-center a{color:var(--muted);text-decoration:none;font-size:0.81rem;font-weight:500;padding:6px 16px;border-radius:30px;transition:all .2s;cursor:pointer}
+.nav-center a:hover,.nav-center a.on{background:rgba(59,158,255,0.12);color:var(--blue)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);padding:7px 16px;border-radius:8px;font-family:var(--body);font-size:0.82rem;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{color:var(--text);border-color:var(--dim)}
+.btn-fill{background:var(--orange);color:#fff;border:none;padding:8px 20px;border-radius:8px;font-family:var(--body);font-size:0.83rem;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 0 22px rgba(255,107,43,0.3)}
+.btn-fill:hover{transform:translateY(-1px);box-shadow:0 0 34px rgba(255,107,43,0.5)}
+
+/* ══ HERO — VIDEO BACKGROUND ══ */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:0 4%;overflow:hidden}
+#heroBg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(0.52) saturate(1.05);background:linear-gradient(135deg,#0a1628 0%,#0d1f3c 50%,#0a1628 100%)}
+.hero-overlay{position:absolute;inset:0;z-index:1;background:
+  radial-gradient(ellipse 90% 60% at 28% 50%,rgba(59,158,255,0.07) 0%,transparent 65%),
+  radial-gradient(ellipse 60% 60% at 80% 30%,rgba(255,107,43,0.04) 0%,transparent 60%),
+  linear-gradient(to bottom,rgba(4,6,15,0.05) 0%,rgba(4,6,15,0.28) 60%,var(--bg) 100%)}
+#auroraCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.shape{position:absolute;border-radius:50%;filter:blur(90px);animation:shapeFloat 9s ease-in-out infinite;z-index:2;pointer-events:none}
+.s1{width:440px;height:440px;background:rgba(59,158,255,0.055);top:-80px;right:8%;animation-delay:0s}
+.s2{width:320px;height:320px;background:rgba(255,107,43,0.04);bottom:8%;left:2%;animation-delay:3.5s}
+.s3{width:220px;height:220px;background:rgba(168,85,247,0.065);top:40%;right:20%;animation-delay:6s}
+@keyframes shapeFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-32px) scale(1.06)}}
+.scanlines{position:absolute;inset:0;background:repeating-linear-gradient(transparent,transparent 3px,rgba(0,0,0,0.025) 3px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:3;opacity:0.45}
+.hero-inner{position:relative;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:4.5rem;align-items:center;width:100%;max-width:1300px;margin:0 auto;padding-top:70px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(59,158,255,0.08);border:1px solid rgba(59,158,255,0.22);color:var(--blue);font-size:0.73rem;font-weight:700;padding:6px 14px;border-radius:30px;margin-bottom:1.5rem;letter-spacing:1.2px;text-transform:uppercase}
+.pd{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:pdBlink 1.6s infinite}
+@keyframes pdBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.25;transform:scale(0.7)}}
+.hero h1{font-family:var(--head);font-size:clamp(2.8rem,4.8vw,4.4rem);font-weight:700;line-height:1.04;letter-spacing:-2.5px;margin-bottom:1.4rem}
+.go{background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.gb{background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{color:var(--muted);font-size:1rem;line-height:1.8;max-width:460px;margin-bottom:2.2rem}
+.hero-ctas{display:flex;gap:12px;margin-bottom:2.8rem;flex-wrap:wrap}
+.cta-main{background:linear-gradient(135deg,var(--orange),#ff8c42);color:#fff;border:none;padding:14px 28px;border-radius:12px;font-family:var(--body);font-size:0.94rem;font-weight:700;cursor:pointer;transition:all .3s;box-shadow:0 8px 30px rgba(255,107,43,0.38);display:flex;align-items:center;gap:9px}
+.cta-main:hover{transform:translateY(-3px);box-shadow:0 14px 44px rgba(255,107,43,0.54)}
+.cta-sec{background:rgba(255,255,255,0.05);color:var(--text);border:1px solid var(--border);padding:14px 24px;border-radius:12px;font-family:var(--body);font-size:0.92rem;font-weight:500;cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:8px;backdrop-filter:blur(10px)}
+.cta-sec:hover{border-color:rgba(255,255,255,0.15);background:rgba(255,255,255,0.08)}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap}
+.hbadge{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;padding:8px 13px;font-size:0.77rem;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.hbadge .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* HERO 3D CARD */
+.hero-right{perspective:1100px}
+.card-3d{background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:2rem;transform:rotateY(-9deg) rotateX(5deg);transition:transform .55s ease;box-shadow:28px 28px 70px rgba(0,0,0,0.55),-6px -6px 30px rgba(59,158,255,0.03);position:relative;overflow:hidden}
+.card-3d::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(59,158,255,0.04),transparent 55%);pointer-events:none}
+.card-3d::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent)}
+.card-3d:hover{transform:rotateY(-2deg) rotateX(1deg)}
+.c3d-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem}
+.c3d-title{font-family:var(--head);font-size:0.95rem;font-weight:600}
+.c3d-live{display:flex;align-items:center;gap:6px;font-size:0.73rem;color:var(--green)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pdBlink 1.2s infinite}
+.c3d-img{width:100%;height:175px;border-radius:14px;overflow:hidden;margin-bottom:1.5rem;position:relative;background:linear-gradient(135deg,rgba(59,158,255,0.15),rgba(168,85,247,0.1))}
+.c3d-img .ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(13,18,38,0.75),transparent);display:flex;align-items:flex-end;padding:0.9rem}
+.ov-chip{background:rgba(59,158,255,0.18);border:1px solid rgba(59,158,255,0.28);color:var(--blue);font-size:0.7rem;font-weight:700;padding:4px 10px;border-radius:20px;backdrop-filter:blur(8px)}
+.c3d-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0.7rem;margin-bottom:1.4rem}
+.c3d-stat{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:0.75rem;text-align:center}
+.c3d-stat .n{font-family:var(--head);font-size:1.25rem;font-weight:700}
+.c3d-stat .l{font-size:0.66rem;color:var(--muted);margin-top:2px}
+.mini-bars{background:rgba(255,255,255,0.03);border-radius:12px;padding:0.9rem}
+.mb-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:0.77rem}
+.mb-row:last-child{margin-bottom:0}
+.mb-sub{flex:1;color:var(--muted)}
+.mb-track{flex:2;height:4px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden}
+.mb-fill{height:100%;border-radius:4px;transition:width 1.6s ease}
+.mb-pct{font-size:0.72rem;font-weight:700;width:32px;text-align:right}
+
+/* PHOTO STRIP */
+.photo-strip{overflow:hidden;padding:3.5rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.strip-track{display:flex;gap:1.4rem;animation:stripScroll 32s linear infinite;width:max-content}
+.strip-track:hover{animation-play-state:paused}
+@keyframes stripScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.strip-img{height:190px;min-width:310px;border-radius:16px;overflow:hidden;flex-shrink:0;position:relative;background:linear-gradient(135deg,rgba(59,158,255,0.1),rgba(255,107,43,0.07))}
+.strip-img img{width:100%;height:100%;object-fit:cover;filter:brightness(0.82) saturate(1.1);transition:transform .5s}
+.strip-img:hover img{transform:scale(1.06)}
+.strip-img .sil{position:absolute;inset:0;background:linear-gradient(135deg,rgba(59,158,255,0.12),transparent);border-radius:16px}
+.strip-label{position:absolute;bottom:0.8rem;left:0.9rem;font-size:0.7rem;font-weight:700;color:rgba(255,255,255,0.75);text-shadow:0 1px 4px rgba(0,0,0,0.8)}
+
+/* SECTIONS BASE */
+.sec-wrap{padding:7rem 4%}
+.inner{max-width:1300px;margin:0 auto}
+.sec-label{font-size:0.7rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--orange);margin-bottom:0.6rem;display:flex;align-items:center;gap:8px}
+.sec-label::before{content:'';width:20px;height:1.5px;background:var(--orange)}
+.sec-h{font-family:var(--head);font-size:clamp(2rem,3.2vw,3.2rem);font-weight:700;letter-spacing:-1.2px;line-height:1.08;margin-bottom:0.8rem}
+.sec-sub{color:var(--muted);font-size:0.94rem;line-height:1.78;max-width:480px}
+
+/* FEATURES */
+.feat-top{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:end;margin-bottom:4rem}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.85rem;position:relative;overflow:hidden;transition:all .35s;cursor:pointer}
+.fc:hover{transform:translateY(-7px) scale(1.01);border-color:rgba(255,255,255,0.13)}
+.fc-glow{position:absolute;top:-50px;right:-50px;width:130px;height:130px;border-radius:50%;opacity:0;transition:opacity .35s;filter:blur(42px)}
+.fc:hover .fc-glow{opacity:0.18}
+.fc.a1{--cc:var(--blue)}.fc.a2{--cc:var(--violet)}.fc.a3{--cc:var(--green)}
+.fc.a4{--cc:var(--orange)}.fc.a5{--cc:var(--gold)}.fc.a6{--cc:var(--pink)}
+.fc.a1 .fc-glow{background:var(--blue)}.fc.a2 .fc-glow{background:var(--violet)}
+.fc.a3 .fc-glow{background:var(--green)}.fc.a4 .fc-glow{background:var(--orange)}
+.fc.a5 .fc-glow{background:var(--gold)}.fc.a6 .fc-glow{background:var(--pink)}
+.fc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.15rem}
+.fc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fc.a1 .fc-icon{background:rgba(59,158,255,.1);box-shadow:0 0 0 1px rgba(59,158,255,.18)}
+.fc.a2 .fc-icon{background:rgba(168,85,247,.1);box-shadow:0 0 0 1px rgba(168,85,247,.18)}
+.fc.a3 .fc-icon{background:rgba(16,245,160,.1);box-shadow:0 0 0 1px rgba(16,245,160,.18)}
+.fc.a4 .fc-icon{background:rgba(255,107,43,.1);box-shadow:0 0 0 1px rgba(255,107,43,.18)}
+.fc.a5 .fc-icon{background:rgba(251,191,36,.1);box-shadow:0 0 0 1px rgba(251,191,36,.18)}
+.fc.a6 .fc-icon{background:rgba(244,114,182,.1);box-shadow:0 0 0 1px rgba(244,114,182,.18)}
+.fc-num{font-family:'Instrument Serif',serif;font-style:italic;font-size:0.72rem;color:var(--dim)}
+.fc-tag{font-size:0.63rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:0.38rem;color:var(--cc)}
+.fc h3{font-family:var(--head);font-size:1rem;font-weight:600;margin-bottom:0.48rem;letter-spacing:-0.3px}
+.fc p{color:var(--muted);font-size:0.79rem;line-height:1.67}
+.fc-arrow{margin-top:1.1rem;display:inline-flex;align-items:center;gap:5px;font-size:0.76rem;font-weight:700;color:var(--cc);opacity:0;transform:translateX(-5px);transition:all .25s}
+.fc:hover .fc-arrow{opacity:1;transform:translateX(0)}
+
+/* DEMO SECTION */
+.demo-section{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:7rem 4%}
+.demo-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1fr 1.5fr;gap:5rem;align-items:start}
+.demo-tabs{display:flex;gap:5px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:5px;margin-top:2rem;flex-wrap:wrap}
+.dtab{padding:9px 16px;border-radius:9px;font-size:0.8rem;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);font-family:var(--body);transition:all .2s;display:flex;align-items:center;gap:7px}
+.dtab.on{background:var(--cardhi);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.demo-ui{background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:0 28px 70px rgba(0,0,0,0.45)}
+.dui-head{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.dui-dots{display:flex;gap:5px}
+.dui-dots span{width:10px;height:10px;border-radius:50%}
+.dui-dots span:nth-child(1){background:#ff5f57}.dui-dots span:nth-child(2){background:#febc2e}.dui-dots span:nth-child(3){background:#28c840}
+.dui-title{font-size:0.8rem;font-weight:600;color:var(--muted)}
+.dpane{display:none;padding:1.2rem}
+.dpane.on{display:block}
+.day-bar{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.dpill{padding:5px 12px;border-radius:20px;font-size:0.72rem;font-weight:700;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--body);transition:all .2s}
+.dpill.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.tslot{display:flex;gap:10px;margin-bottom:8px;align-items:stretch}
+.ttime{font-size:0.66rem;color:var(--dim);width:36px;text-align:right;padding-top:6px;flex-shrink:0;font-family:monospace}
+.tbar{flex:1;border-radius:10px;padding:8px 12px}
+.tbar .tn{font-size:0.81rem;font-weight:600;margin-bottom:1px}
+.tbar .tl{font-size:0.67rem;opacity:0.6}
+.tb-math{background:rgba(59,158,255,0.1);border-left:3px solid var(--blue)}
+.tb-dsa{background:rgba(168,85,247,0.1);border-left:3px solid var(--violet)}
+.tb-phy{background:rgba(16,245,160,0.1);border-left:3px solid var(--green)}
+.tb-eco{background:rgba(251,191,36,0.1);border-left:3px solid var(--gold)}
+.tb-os{background:rgba(244,114,182,0.1);border-left:3px solid var(--pink)}
+.tb-free{background:rgba(255,255,255,0.02);border-left:3px solid rgba(255,255,255,0.07);color:var(--dim)}
+.att-list{display:flex;flex-direction:column;gap:10px;padding:0.4rem 0}
+.al-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.al-sub{flex:1;font-size:0.82rem;font-weight:500}
+.al-track{flex:2;height:5px;background:rgba(255,255,255,0.05);border-radius:5px;overflow:hidden}
+.al-fill{height:100%;border-radius:5px;transition:width 1.6s ease}
+.al-right{width:50px;text-align:right}
+.al-pct{font-size:0.76rem;font-weight:700}
+.al-warn{font-size:0.6rem;color:var(--orange)}
+.peer-list{display:flex;flex-direction:column;gap:8px}
+.pl-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:10px 13px;transition:all .2s;cursor:pointer}
+.pl-row:hover{border-color:rgba(255,255,255,0.12);background:rgba(255,255,255,0.05)}
+.pl-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:0.74rem;font-weight:700;flex-shrink:0}
+.pl-name{font-size:0.82rem;font-weight:600}
+.pl-branch{font-size:0.7rem;color:var(--muted)}
+.pl-skills{display:flex;gap:4px;margin-left:auto;flex-shrink:0}
+.pl-sk{font-size:0.62rem;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,0.07);color:var(--dim);font-weight:500}
+.pl-btn{background:var(--blue);color:#fff;border:none;padding:5px 11px;border-radius:7px;font-size:0.72rem;font-weight:600;cursor:pointer;font-family:var(--body);transition:all .2s;flex-shrink:0}
+.pl-btn:hover{background:#2d8ce0}
+
+/* SETTINGS */
+.toggle-top{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;margin-bottom:4rem}
+.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.tg-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.3rem 1.5rem;display:flex;align-items:center;justify-content:space-between;transition:all .2s;cursor:pointer}
+.tg-card:hover{border-color:rgba(255,255,255,0.13);background:var(--cardhi)}
+.tg-left{display:flex;align-items:center;gap:12px}
+.tg-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tg-name{font-size:0.88rem;font-weight:600;margin-bottom:2px}
+.tg-desc{font-size:0.71rem;color:var(--muted)}
+.toggle{width:48px;height:26px;background:rgba(255,255,255,0.07);border-radius:30px;position:relative;cursor:pointer;transition:background .3s;border:1px solid var(--border);flex-shrink:0}
+.toggle.on{background:var(--orange);border-color:var(--orange)}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:4px;transition:left .3s;box-shadow:0 2px 6px rgba(0,0,0,0.35)}
+.toggle.on::after{left:26px}
+
+/* PEERS */
+.peers-top{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:end;margin-bottom:3rem}
+.search-bar{display:flex;gap:8px;margin-top:1.5rem}
+.s-input{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:10px;font-family:var(--body);font-size:0.85rem;outline:none;transition:border .2s}
+.s-input:focus{border-color:var(--borderact)}
+.s-input::placeholder{color:var(--dim)}
+.s-btn{background:var(--blue);color:#fff;border:none;padding:10px 20px;border-radius:10px;font-family:var(--body);font-size:0.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.s-btn:hover{background:#2d8ce0}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:1rem}
+.fchip{padding:5px 12px;border-radius:20px;font-size:0.72rem;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--body);transition:all .2s}
+.fchip:hover{border-color:var(--dim);color:var(--text)}
+.fchip.on{background:rgba(59,158,255,0.1);border-color:rgba(59,158,255,0.3);color:var(--blue)}
+.peers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.p-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.6rem;text-align:center;transition:all .3s;cursor:pointer;position:relative;overflow:hidden}
+.p-card::before{content:'';position:absolute;top:-70px;left:50%;transform:translateX(-50%);width:120px;height:120px;border-radius:50%;opacity:0;transition:opacity .4s;filter:blur(44px)}
+.p-card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,0.16)}
+.p-card:hover::before{opacity:0.22}
+.p-card.pc1::before{background:var(--blue)}.p-card.pc2::before{background:var(--pink)}
+.p-card.pc3::before{background:var(--green)}.p-card.pc4::before{background:var(--gold)}
+.p-av{width:58px;height:58px;border-radius:50%;margin:0 auto 0.8rem;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:1rem;font-weight:700}
+.p-name{font-size:0.9rem;font-weight:700;font-family:var(--head);margin-bottom:2px}
+.p-branch{color:var(--muted);font-size:0.72rem;margin-bottom:0.85rem}
+.p-skills{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-bottom:1rem}
+.psk{font-size:0.62rem;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);font-weight:500}
+.p-btn{width:100%;padding:7px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:0.78rem;font-family:var(--body);cursor:pointer;font-weight:600;transition:all .22s}
+.p-btn:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* IMAGE + WHY */
+.img-wrap{padding:7rem 4%}
+.img-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1.15fr 1fr;gap:5rem;align-items:center}
+.collage{position:relative;height:500px}
+.col-main{position:absolute;left:0;top:0;width:67%;height:84%;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.55);background:linear-gradient(135deg,rgba(59,158,255,0.2),rgba(168,85,247,0.15))}
+.col-main img{width:100%;height:100%;object-fit:cover;filter:brightness(0.9) saturate(1.1)}
+.col-sec{position:absolute;right:0;bottom:0;width:52%;height:68%;border-radius:20px;overflow:hidden;border:3px solid var(--bg);box-shadow:0 16px 50px rgba(0,0,0,0.55);background:linear-gradient(135deg,rgba(255,107,43,0.2),rgba(251,191,36,0.1))}
+.col-sec img{width:100%;height:100%;object-fit:cover;filter:brightness(0.88) saturate(1.1)}
+.col-float{position:absolute;top:52%;left:48%;transform:translateX(-50%);background:rgba(13,18,38,0.9);backdrop-filter:blur(18px);border:1px solid var(--borderact);border-radius:14px;padding:0.8rem 1.2rem;white-space:nowrap;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,0.4)}
+.col-float .fl{font-size:0.64rem;color:var(--muted);margin-bottom:2px}
+.col-float .fv{font-family:var(--head);font-size:1rem;font-weight:700;color:var(--green)}
+.col-badge{position:absolute;top:1rem;right:0;background:var(--orange);color:#fff;font-size:0.7rem;font-weight:700;padding:5px 12px;border-radius:8px 0 0 8px;letter-spacing:0.5px}
+.why-list{display:flex;flex-direction:column;gap:1rem;margin-top:2.5rem}
+.why-item{display:flex;align-items:flex-start;gap:14px;padding:1.2rem;background:var(--card);border:1px solid var(--border);border-radius:14px;transition:all .2s}
+.why-item:hover{border-color:rgba(255,255,255,0.12);transform:translateX(4px)}
+.why-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.why-title{font-size:0.88rem;font-weight:600;margin-bottom:3px}
+.why-desc{font-size:0.77rem;color:var(--muted);line-height:1.55}
+
+/* RESOURCES */
+.res-top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:3rem;gap:2rem}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.r-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.r-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;opacity:0;transition:opacity .25s}
+.r-card:hover{border-color:rgba(255,255,255,0.13);transform:translateX(5px)}
+.r-card:hover::before{opacity:1}
+.r-card.r1::before{background:var(--blue)}.r-card.r2::before{background:var(--violet)}
+.r-card.r3::before{background:var(--green)}.r-card.r4::before{background:var(--orange)}
+.r-card.r5::before{background:var(--gold)}.r-card.r6::before{background:var(--pink)}
+.r-ic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.r-name{font-size:0.88rem;font-weight:600;margin-bottom:2px}
+.r-meta{font-size:0.72rem;color:var(--muted)}
+.r-arrow{margin-left:auto;color:var(--dim);font-size:1rem;transition:all .22s}
+.r-card:hover .r-arrow{color:var(--text);transform:translateX(4px)}
+
+/* FINAL CTA */
+.final-cta{padding:9rem 4%;text-align:center;position:relative;overflow:hidden}
+.final-cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:700px;background:radial-gradient(circle,rgba(255,107,43,0.065) 0%,transparent 70%);pointer-events:none}
+.final-cta h2{font-family:var(--head);font-size:clamp(2.6rem,5.5vw,4.5rem);font-weight:700;letter-spacing:-2px;margin-bottom:1.1rem;line-height:1.05}
+.final-cta p{color:var(--muted);font-size:1rem;margin-bottom:3rem;max-width:420px;margin-left:auto;margin-right:auto;line-height:1.75}
+.cta-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+
+/* FOOTER */
+footer{padding:2.5rem 4%;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.foot-logo{font-family:var(--head);font-size:1rem;font-weight:700;cursor:pointer}
+.foot-logo span{color:var(--orange)}
+footer p{color:var(--dim);font-size:0.76rem}
+.foot-links{display:flex;gap:1.5rem}
+.foot-links a{color:var(--dim);font-size:0.76rem;text-decoration:none;transition:color .2s;cursor:pointer}
+.foot-links a:hover{color:var(--text)}
+
+/* STAT STRIP */
+.stat-strip{display:flex;justify-content:center;gap:4rem;margin-bottom:3.5rem;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-val{font-family:var(--serif);font-style:italic;font-size:clamp(2.4rem,4vw,3.8rem);line-height:1;letter-spacing:-2px;color:#fff}
+.stat-val span{background:linear-gradient(135deg,#fff 40%,var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-lab{font-size:0.78rem;color:var(--muted);margin-top:6px}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);filter:blur(5px);transition:opacity .72s ease,transform .72s ease,filter .72s ease}
+.reveal.vis{opacity:1;transform:none;filter:none}
+.rd1{transition-delay:0.08s}.rd2{transition-delay:0.16s}.rd3{transition-delay:0.24s}
+.h-anim1{animation:fadeUp .75s ease 0s both}
+.h-anim2{animation:fadeUp .75s ease .18s both}
+.h-anim3{animation:fadeUp .7s ease .42s both}
+.h-anim4{animation:fadeUp .7s ease .65s both}
+.h-anim5{animation:fadeUp .7s ease .82s both}
+.h-anim6{animation:fadeIn .8s ease 1s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(32px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fadeIn{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+
+/* ══════════════════════════════════════
+   AI CHATBOT WIDGET
+══════════════════════════════════════ */
+#chatBtn{
+  position:fixed;bottom:28px;right:28px;z-index:1000;
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),#ff8c42);
+  border:none;cursor:pointer;box-shadow:0 8px 30px rgba(255,107,43,0.5);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .3s;animation:chatPulse 2.5s ease-in-out infinite;
+  font-family:var(--body);
+}
+#chatBtn:hover{transform:scale(1.1);box-shadow:0 12px 40px rgba(255,107,43,0.7);animation:none}
+@keyframes chatPulse{0%,100%{box-shadow:0 8px 30px rgba(255,107,43,0.5),0 0 0 0 rgba(255,107,43,0.3)}50%{box-shadow:0 8px 30px rgba(255,107,43,0.5),0 0 0 14px rgba(255,107,43,0)}}
+#chatBtn .notif{position:absolute;top:-3px;right:-3px;width:14px;height:14px;background:var(--green);border-radius:50%;border:2px solid var(--bg);animation:pdBlink 1.5s infinite}
+
+#chatPanel{
+  position:fixed;bottom:102px;right:28px;z-index:1000;
+  width:380px;max-height:600px;
+  background:rgba(8,12,26,0.96);backdrop-filter:blur(28px);
+  border:1px solid rgba(255,255,255,0.1);border-radius:24px;
+  box-shadow:0 30px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.04);
+  display:none;flex-direction:column;overflow:hidden;
+  animation:chatSlideIn .35s cubic-bezier(.34,1.56,.64,1) both;
+}
+#chatPanel.open{display:flex}
+@keyframes chatSlideIn{from{opacity:0;transform:translateY(20px) scale(0.95)}to{opacity:1;transform:none}}
+
+.chat-head{
+  padding:1.1rem 1.3rem;
+  background:linear-gradient(135deg,rgba(255,107,43,0.12),rgba(59,158,255,0.08));
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.chat-head-left{display:flex;align-items:center;gap:10px}
+.bot-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#ff8c42);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.bot-name{font-family:var(--head);font-size:0.9rem;font-weight:700}
+.bot-status{font-size:0.67rem;color:var(--green);display:flex;align-items:center;gap:4px}
+.bot-status::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;animation:pdBlink 1.5s infinite}
+.chat-close{background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;font-family:var(--body)}
+.chat-close:hover{background:rgba(255,255,255,0.12);color:var(--text)}
+
+.chat-msgs{
+  flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:10px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.1) transparent;
+}
+.chat-msgs::-webkit-scrollbar{width:4px}
+.chat-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px}
+
+.msg{max-width:82%;display:flex;flex-direction:column;gap:3px;animation:msgIn .3s ease both}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.bot{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg-bubble{padding:10px 14px;border-radius:16px;font-size:0.84rem;line-height:1.55}
+.msg.bot .msg-bubble{background:rgba(59,158,255,0.1);border:1px solid rgba(59,158,255,0.18);color:var(--text);border-bottom-left-radius:5px}
+.msg.user .msg-bubble{background:linear-gradient(135deg,var(--orange),#ff8c42);color:#fff;border-bottom-right-radius:5px}
+.msg-time{font-size:0.62rem;color:var(--dim)}
+.msg.bot .msg-time{padding-left:4px}
+.msg.user .msg-time{padding-right:4px;text-align:right}
+
+/* Typing indicator */
+.typing-dots{display:flex;gap:4px;padding:10px 14px;background:rgba(59,158,255,0.1);border:1px solid rgba(59,158,255,0.18);border-radius:16px;border-bottom-left-radius:5px;width:fit-content}
+.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:typingBounce 1.2s ease-in-out infinite}
+.typing-dots span:nth-child(2){animation-delay:.15s}
+.typing-dots span:nth-child(3){animation-delay:.3s}
+@keyframes typingBounce{0%,80%,100%{transform:scale(0.7);opacity:0.5}40%{transform:scale(1);opacity:1}}
+
+/* Quick questions */
+.quick-qs{display:flex;flex-wrap:wrap;gap:6px;padding:0.7rem 1rem 0}
+.qq{padding:6px 11px;border-radius:20px;font-size:0.73rem;font-weight:600;border:1px solid rgba(255,107,43,0.3);background:rgba(255,107,43,0.06);color:var(--orange);cursor:pointer;font-family:var(--body);transition:all .2s;white-space:nowrap}
+.qq:hover{background:rgba(255,107,43,0.15);border-color:var(--orange)}
+
+.chat-input-row{
+  padding:0.8rem 1rem;border-top:1px solid rgba(255,255,255,0.07);
+  display:flex;gap:8px;align-items:center;flex-shrink:0;
+}
+#chatInput{
+  flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);
+  color:var(--text);padding:9px 13px;border-radius:12px;
+  font-family:var(--body);font-size:0.83rem;outline:none;transition:border .2s;resize:none;
+}
+#chatInput:focus{border-color:rgba(255,107,43,0.4)}
+#chatInput::placeholder{color:var(--dim)}
+#voiceBtn{
+  width:36px;height:36px;border-radius:50%;background:rgba(59,158,255,0.1);
+  border:1px solid rgba(59,158,255,0.25);color:var(--blue);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;
+  font-family:var(--body);
+}
+#voiceBtn:hover{background:rgba(59,158,255,0.2);border-color:var(--blue)}
+#voiceBtn.listening{background:rgba(255,107,43,0.2);border-color:var(--orange);color:var(--orange);animation:voicePulse 1s ease-in-out infinite}
+@keyframes voicePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+#sendBtn{
+  width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#ff8c42);
+  border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;font-family:var(--body);
+}
+#sendBtn:hover{transform:scale(1.1);box-shadow:0 4px 16px rgba(255,107,43,0.4)}
+
+/* Voice waveform overlay */
+#voiceOverlay{
+  position:absolute;bottom:70px;left:0;right:0;
+  background:rgba(4,6,15,0.95);backdrop-filter:blur(20px);
+  padding:1.2rem;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;
+  border-top:1px solid var(--border);
+}
+#voiceOverlay.on{display:flex}
+.wave-bars{display:flex;gap:3px;align-items:center;height:40px}
+.wave-bar{width:4px;border-radius:3px;background:linear-gradient(to top,var(--orange),var(--gold));animation:waveAnim 0.8s ease-in-out infinite alternate}
+.wave-bar:nth-child(1){animation-delay:0s}.wave-bar:nth-child(2){animation-delay:.07s}
+.wave-bar:nth-child(3){animation-delay:.14s}.wave-bar:nth-child(4){animation-delay:.21s}
+.wave-bar:nth-child(5){animation-delay:.28s}.wave-bar:nth-child(6){animation-delay:.35s}
+.wave-bar:nth-child(7){animation-delay:.28s}.wave-bar:nth-child(8){animation-delay:.21s}
+.wave-bar:nth-child(9){animation-delay:.14s}.wave-bar:nth-child(10){animation-delay:.07s}
+@keyframes waveAnim{from{height:8px}to{height:32px}}
+.voice-label{font-size:0.78rem;color:var(--orange);font-weight:700;letter-spacing:1px}
+
+/* ══════════════════════════════════════════
+   STUDENT DASHBOARD OVERLAY
+══════════════════════════════════════════ */
+#studentDashboard{
+  position:fixed;inset:0;z-index:8000;
+  background:var(--bg);
+  display:none;flex-direction:column;
+  overflow:hidden;
+}
+#studentDashboard.open{display:flex}
+
+/* Dashboard Nav Bar */
+.db-navbar{
+  height:60px;background:rgba(8,12,26,0.97);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;
+  flex-shrink:0;backdrop-filter:blur(20px);position:relative;z-index:10;
+}
+.db-nav-left{display:flex;align-items:center;gap:14px}
+.db-back{background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--muted);
+  padding:6px 14px;border-radius:8px;font-family:var(--body);font-size:0.79rem;font-weight:600;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.db-back:hover{background:rgba(255,255,255,0.1);color:var(--text)}
+.db-logo{font-family:var(--head);font-size:1.1rem;font-weight:700;letter-spacing:-0.5px;color:var(--text)}
+.db-logo span{color:var(--orange)}
+.db-nav-right{display:flex;align-items:center;gap:10px}
+.db-profile{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);border-radius:30px;padding:5px 14px 5px 6px;cursor:pointer;transition:all .2s}
+.db-profile:hover{border-color:rgba(255,255,255,0.15)}
+.db-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--gold));
+  display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:#fff}
+.db-uname{font-size:0.8rem;font-weight:600}
+.db-branch{font-size:0.67rem;color:var(--muted)}
+.db-notif{background:rgba(255,107,43,0.1);border:1px solid rgba(255,107,43,0.25);color:var(--orange);
+  padding:6px 10px;border-radius:8px;font-size:0.75rem;font-weight:600;cursor:pointer;
+  position:relative;transition:all .2s}
+.db-notif:hover{background:rgba(255,107,43,0.2)}
+.db-notif-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:var(--orange);
+  border-radius:50%;border:2px solid var(--bg)}
+
+/* Dashboard Body */
+.db-body{display:flex;flex:1;overflow:hidden}
+
+/* Sidebar */
+.db-sidebar{
+  width:220px;flex-shrink:0;background:rgba(8,12,26,0.95);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:1.2rem 0.8rem;gap:4px;overflow-y:auto;
+}
+.db-sid-label{font-size:0.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--dim);padding:0.5rem 0.7rem 0.3rem;margin-top:0.5rem}
+.db-sid-label:first-child{margin-top:0}
+.db-tab{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;
+  color:var(--muted);font-size:0.82rem;font-weight:500;cursor:pointer;transition:all .2s;border:none;
+  background:transparent;font-family:var(--body);width:100%;text-align:left}
+.db-tab:hover{background:rgba(255,255,255,0.05);color:var(--text)}
+.db-tab.active{background:rgba(255,107,43,0.12);color:var(--orange);font-weight:700;
+  border:1px solid rgba(255,107,43,0.18)}
+.db-tab svg{flex-shrink:0;opacity:0.75}
+.db-tab.active svg{opacity:1}
+.db-tab-badge{margin-left:auto;background:var(--orange);color:#fff;font-size:0.6rem;font-weight:700;
+  padding:2px 6px;border-radius:10px}
+
+/* Main Content */
+.db-main{flex:1;overflow-y:auto;padding:1.8rem;background:var(--bg)}
+
+/* Dashboard Panes */
+.db-pane{display:none}
+.db-pane.active{display:block}
+
+/* Overview */
+.db-greeting{margin-bottom:1.8rem}
+.db-greeting h2{font-family:var(--head);font-size:1.7rem;font-weight:700;letter-spacing:-0.8px;margin-bottom:4px}
+.db-greeting p{color:var(--muted);font-size:0.87rem}
+.db-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.8rem}
+.db-stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.1rem 1.2rem;position:relative;overflow:hidden;transition:all .3s}
+.db-stat-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.12)}
+.db-stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:14px 14px 0 0}
+.db-stat-card.sc1::after{background:var(--green)}
+.db-stat-card.sc2::after{background:var(--blue)}
+.db-stat-card.sc3::after{background:var(--orange)}
+.db-stat-card.sc4::after{background:var(--violet)}
+.db-sc-label{font-size:0.72rem;color:var(--muted);font-weight:500;margin-bottom:0.5rem;display:flex;align-items:center;gap:6px}
+.db-sc-val{font-family:var(--head);font-size:1.9rem;font-weight:700;line-height:1}
+.db-sc-sub{font-size:0.7rem;color:var(--muted);margin-top:4px}
+.db-sc-trend{font-size:0.68rem;font-weight:700;margin-top:6px}
+.db-sc-trend.up{color:var(--green)}.db-sc-trend.warn{color:var(--orange)}.db-sc-trend.bad{color:#ff5555}
+
+/* Two-col layout */
+.db-2col{display:grid;grid-template-columns:1.4fr 1fr;gap:1.2rem;margin-bottom:1.5rem}
+.db-widget{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.3rem;overflow:hidden}
+.db-widget-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem}
+.db-widget-title{font-family:var(--head);font-size:0.9rem;font-weight:600}
+.db-widget-link{font-size:0.74rem;color:var(--blue);cursor:pointer;background:none;border:none;
+  font-family:var(--body);font-weight:600;transition:color .2s}
+.db-widget-link:hover{color:#5bb3ff}
+
+/* Today's schedule */
+.db-today-slot{display:flex;gap:10px;align-items:stretch;margin-bottom:7px}
+.db-ts-time{font-size:0.65rem;color:var(--dim);width:34px;text-align:right;padding-top:5px;font-family:monospace;flex-shrink:0}
+.db-ts-bar{flex:1;border-radius:9px;padding:7px 11px}
+.db-ts-bar .tn{font-size:0.8rem;font-weight:600;margin-bottom:1px}
+.db-ts-bar .tl{font-size:0.66rem;opacity:0.6}
+.db-ts-now{background:rgba(255,107,43,0.13);border-left:3px solid var(--orange);position:relative}
+.db-ts-now::before{content:'NOW';position:absolute;top:5px;right:8px;font-size:0.55rem;
+  font-weight:800;color:var(--orange);letter-spacing:1px;background:rgba(255,107,43,0.15);
+  padding:1px 5px;border-radius:4px}
+
+/* Attendance mini */
+.db-att-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:0.78rem}
+.db-att-name{flex:1;color:var(--muted)}
+.db-att-track{flex:2;height:4px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden}
+.db-att-fill{height:100%;border-radius:4px;transition:width 1.2s ease}
+.db-att-pct{font-size:0.72rem;font-weight:700;width:34px;text-align:right}
+
+/* Task list */
+.db-task{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);border-radius:10px;margin-bottom:7px;cursor:pointer;transition:all .2s}
+.db-task:hover{border-color:rgba(255,255,255,0.1);background:rgba(255,255,255,0.05)}
+.db-task-check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;
+  margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.db-task.done .db-task-check{background:var(--green);border-color:var(--green)}
+.db-task.done .db-task-title{text-decoration:line-through;opacity:0.45}
+.db-task-title{font-size:0.82rem;font-weight:500}
+.db-task-meta{font-size:0.68rem;color:var(--muted);margin-top:2px}
+.db-task-badge{margin-left:auto;font-size:0.62rem;font-weight:700;padding:2px 8px;border-radius:10px;flex-shrink:0}
+.db-task-badge.urgent{background:rgba(255,85,85,0.12);color:#ff5555;border:1px solid rgba(255,85,85,0.2)}
+.db-task-badge.today{background:rgba(255,107,43,0.12);color:var(--orange);border:1px solid rgba(255,107,43,0.2)}
+.db-task-badge.week{background:rgba(59,158,255,0.1);color:var(--blue);border:1px solid rgba(59,158,255,0.2)}
+
+/* Alert cards */
+.db-alerts{display:flex;flex-direction:column;gap:8px}
+.db-alert{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-radius:11px;
+  background:rgba(255,255,255,0.03);border:1px solid var(--border)}
+.db-alert-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem}
+.db-alert-title{font-size:0.82rem;font-weight:600;margin-bottom:1px}
+.db-alert-sub{font-size:0.69rem;color:var(--muted)}
+.db-alert-time{margin-left:auto;font-size:0.66rem;color:var(--dim);flex-shrink:0;padding-top:2px}
+
+/* Full Timetable Dashboard */
+.db-tt-days{display:flex;gap:6px;margin-bottom:1.2rem;flex-wrap:wrap}
+.db-day-btn{padding:7px 16px;border-radius:20px;font-size:0.78rem;font-weight:600;cursor:pointer;
+  border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--body);transition:all .2s}
+.db-day-btn.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.db-tt-content{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.3rem}
+
+/* Full Attendance Dashboard */
+.db-att-full-row{display:flex;align-items:center;gap:12px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin-bottom:10px;transition:all .2s}
+.db-att-full-row:hover{border-color:rgba(255,255,255,0.12)}
+.db-att-sub-name{font-size:0.88rem;font-weight:600;margin-bottom:2px}
+.db-att-sub-meta{font-size:0.7rem;color:var(--muted)}
+.db-att-track2{flex:1;height:7px;background:rgba(255,255,255,0.05);border-radius:7px;overflow:hidden}
+.db-att-fill2{height:100%;border-radius:7px;transition:width 1.2s ease}
+.db-att-num{font-family:var(--head);font-size:1.15rem;font-weight:700;flex-shrink:0;width:50px;text-align:right}
+.db-att-status{font-size:0.67rem;font-weight:700;padding:3px 9px;border-radius:10px;flex-shrink:0}
+.db-att-status.ok{background:rgba(16,245,160,0.1);color:var(--green);border:1px solid rgba(16,245,160,0.2)}
+.db-att-status.warn{background:rgba(251,191,36,0.1);color:var(--gold);border:1px solid rgba(251,191,36,0.2)}
+.db-att-status.danger{background:rgba(255,85,85,0.1);color:#ff5555;border:1px solid rgba(255,85,85,0.2)}
+.db-att-calc{background:var(--card);border:1px solid var(--borderact);border-radius:14px;padding:1.3rem;margin-top:1.5rem}
+.db-att-calc h4{font-family:var(--head);font-size:0.88rem;font-weight:600;margin-bottom:1rem;color:var(--blue)}
+.db-calc-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.db-calc-label{font-size:0.8rem;color:var(--muted);flex:1}
+.db-calc-input{background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text);
+  padding:6px 12px;border-radius:8px;font-size:0.84rem;font-family:var(--body);outline:none;width:80px;text-align:center}
+.db-calc-result{background:rgba(59,158,255,0.08);border:1px solid rgba(59,158,255,0.2);
+  border-radius:10px;padding:0.9rem 1rem;font-size:0.84rem;color:var(--blue);margin-top:10px;
+  font-weight:600;min-height:42px}
+
+/* Peers Dashboard */
+.db-peers-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:0.5rem}
+.db-peer-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.2rem;transition:all .3s;cursor:pointer}
+.db-peer-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,0.13)}
+.db-peer-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--head);font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+.db-peer-name{font-size:0.9rem;font-weight:700;margin-bottom:2px}
+.db-peer-branch{font-size:0.73rem;color:var(--muted);margin-bottom:0.6rem}
+.db-peer-skills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:0.8rem}
+.db-peer-sk{font-size:0.63rem;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,0.06);
+  color:var(--dim);font-weight:500}
+.db-peer-connect{background:rgba(59,158,255,0.1);border:1px solid rgba(59,158,255,0.25);
+  color:var(--blue);padding:6px 0;border-radius:8px;font-size:0.77rem;font-weight:700;
+  cursor:pointer;font-family:var(--body);transition:all .2s;width:100%;text-align:center}
+.db-peer-connect:hover{background:rgba(59,158,255,0.2)}
+.db-peer-connect.connected{background:rgba(16,245,160,0.1);border-color:rgba(16,245,160,0.25);color:var(--green)}
+.db-search-bar{display:flex;gap:8px;margin-bottom:1.3rem}
+.db-search-input{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:#fff;
+  padding:9px 14px;border-radius:10px;font-size:0.82rem;font-family:var(--body);outline:none;transition:border .2s}
+.db-search-input:focus{border-color:var(--borderact)}
+.db-search-btn{background:var(--blue);color:#fff;border:none;padding:9px 18px;border-radius:10px;
+  font-size:0.8rem;font-weight:700;cursor:pointer;font-family:var(--body)}
+
+/* Resources Dashboard */
+.db-res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.db-res-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.2rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.db-res-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,0.13)}
+.db-res-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:14px 0 0 14px}
+.db-res-card.r1::before{background:var(--blue)}
+.db-res-card.r2::before{background:var(--violet)}
+.db-res-card.r3::before{background:var(--green)}
+.db-res-card.r4::before{background:var(--orange)}
+.db-res-card.r5::before{background:var(--gold)}
+.db-res-card.r6::before{background:var(--pink)}
+.db-res-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:0.9rem}
+.db-res-name{font-size:0.88rem;font-weight:700;margin-bottom:3px}
+.db-res-meta{font-size:0.7rem;color:var(--muted)}
+.db-res-arrow{position:absolute;bottom:1rem;right:1rem;color:var(--dim);font-size:1rem;transition:all .2s}
+.db-res-card:hover .db-res-arrow{color:var(--text);transform:translateX(3px)}
+
+/* Tasks Dashboard */
+.db-task-full{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:0.9rem 1.2rem;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;
+  cursor:pointer;transition:all .2s}
+.db-task-full:hover{border-color:rgba(255,255,255,0.12);background:var(--cardhi)}
+.db-task-full-check{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.15);
+  flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;
+  font-size:0.7rem;transition:all .2s;cursor:pointer}
+.db-task-full.done .db-task-full-check{background:var(--green);border-color:var(--green);color:#000}
+.db-task-full.done .db-task-full-title{text-decoration:line-through;opacity:0.4}
+.db-task-full-title{font-size:0.88rem;font-weight:600;margin-bottom:3px}
+.db-task-full-desc{font-size:0.74rem;color:var(--muted)}
+.db-task-full-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.db-task-prio{font-size:0.65rem;font-weight:700;padding:3px 9px;border-radius:8px}
+.db-task-prio.high{background:rgba(255,85,85,0.12);color:#ff5555;border:1px solid rgba(255,85,85,0.18)}
+.db-task-prio.med{background:rgba(251,191,36,0.1);color:var(--gold);border:1px solid rgba(251,191,36,0.18)}
+.db-task-prio.low{background:rgba(59,158,255,0.1);color:var(--blue);border:1px solid rgba(59,158,255,0.18)}
+.db-task-due{font-size:0.67rem;color:var(--dim);font-family:monospace}
+.db-add-task{display:flex;gap:8px;margin-bottom:1.3rem}
+.db-add-input{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  color:#fff;padding:9px 14px;border-radius:10px;font-size:0.82rem;font-family:var(--body);
+  outline:none;transition:border .2s}
+.db-add-input:focus{border-color:var(--borderact)}
+.db-add-btn{background:var(--orange);color:#fff;border:none;padding:9px 16px;border-radius:10px;
+  font-size:0.8rem;font-weight:700;cursor:pointer;font-family:var(--body);transition:all .2s;
+  display:flex;align-items:center;gap:5px}
+.db-add-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,43,0.35)}
+.db-section-label2{font-size:0.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--dim);margin:1rem 0 0.6rem;padding-bottom:0.4rem;border-bottom:1px solid var(--border)}
+
+/* Responsive dashboard */
+@media(max-width:900px){
+  .db-sidebar{width:56px;padding:0.8rem 0.4rem}
+  .db-tab span{display:none}
+  .db-tab-badge{display:none}
+  .db-sid-label{display:none}
+  .db-stats-row{grid-template-columns:1fr 1fr}
+  .db-2col{grid-template-columns:1fr}
+  .db-peers-grid{grid-template-columns:1fr}
+  .db-res-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+  .db-stats-row{grid-template-columns:1fr 1fr}
+  .db-res-grid{grid-template-columns:1fr}
+}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .hero-inner,.feat-top,.toggle-top,.img-inner,.peers-top,.demo-inner{grid-template-columns:1fr}
+  .feat-grid{grid-template-columns:1fr 1fr}
+  .peers-grid{grid-template-columns:1fr 1fr}
+  .res-grid{grid-template-columns:1fr 1fr}
+  .nav-center{display:none}
+  .collage{height:320px}
+  .toggle-grid{grid-template-columns:1fr}
+  #chatPanel{width:calc(100vw - 40px);right:20px}
+}
+@media(max-width:560px){
+  .feat-grid,.peers-grid,.res-grid{grid-template-columns:1fr}
+  .toggle-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- ══ NAV ══ -->
+<nav id="mainNav">
+  <a href="#" class="logo">
+    <div class="logo-icon">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 2L3 6.5v7L10 18l7-4.5v-7L10 2z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="10" cy="10" r="2.5" fill="#fff"/>
+        <path d="M10 2v3M10 15v3M3 6.5l2.5 1.5M14.5 12l2.5 1.5M3 13.5l2.5-1.5M14.5 8L17 6.5" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+    </div>
+    Campus<span>Fix</span>
+  </a>
+  <div class="nav-center">
+    <a onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})" class="on">Features</a>
+    <a onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Timetable</a>
+    <a onclick="document.getElementById('peers').scrollIntoView({behavior:'smooth'})">Peers</a>
+    <a onclick="document.getElementById('resources').scrollIntoView({behavior:'smooth'})">Resources</a>
+    <a onclick="document.getElementById('settings').scrollIntoView({behavior:'smooth'})">Settings</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-ghost" onclick="openDashboard()">Sign In</button>
+    <button class="btn-fill" onclick="openDashboard()">Join Free →</button>
+  </div>
+</nav>
+
+<!-- ══ HERO — ANIME VIDEO BACKGROUND ══ -->
+<section class="hero">
+  <video id="heroBg" autoplay muted loop playsinline>
+    <source src="Anime_college_campus_202604181309.mp4" type="video/mp4"/>
+  </video>
+  <div class="hero-overlay"></div>
+  <canvas id="auroraCanvas"></canvas>
+  <div class="scanlines"></div>
+  <div class="shape s1"></div>
+  <div class="shape s2"></div>
+  <div class="shape s3"></div>
+
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow h-anim1"><span class="pd"></span> For Indian College Students</div>
+      <h1 class="h-anim2">Your College Life<br>Was Never<br><span class="go">This Sorted.</span></h1>
+      <p class="hero-desc h-anim3">Timetables, attendance, peer connections, study resources — every pain point of student life, fixed in one beautifully designed platform.</p>
+      <div class="hero-ctas h-anim4">
+        <button class="cta-main" onclick="openDashboard()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.9 3.8h4.1l-3.3 2.4.9 4L8 9.2 4.4 11.7l.9-4L2 5.3h4.1L8 1.5z" fill="#fff"/></svg>
+          Get Started Free
+        </button>
+        <button class="cta-sec" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 5.5l4 2.5-4 2.5V5.5z" fill="currentColor"/></svg>
+          See How It Works
+        </button>
+      </div>
+      <div class="hero-badges h-anim5">
+        <div class="hbadge"><div class="dot" style="background:var(--green)"></div>40K+ Students</div>
+        <div class="hbadge"><div class="dot" style="background:var(--blue)"></div>200+ Colleges</div>
+        <div class="hbadge"><div class="dot" style="background:var(--orange)"></div>Nashik, MH</div>
+      </div>
+    </div>
+
+    <div class="hero-right h-anim6">
+      <div class="card-3d" id="card3d">
+        <div class="c3d-top">
+          <div class="c3d-title">My Dashboard</div>
+          <div class="c3d-live"><span class="live-dot"></span> Live</div>
+        </div>
+        <div class="c3d-img">
+          <div class="ov"><span class="ov-chip">Study Group Active · 4 members</span></div>
+        </div>
+        <div class="c3d-stats">
+          <div class="c3d-stat"><div class="n" style="color:var(--green)">82%</div><div class="l">Avg Attendance</div></div>
+          <div class="c3d-stat"><div class="n" style="color:var(--blue)">12</div><div class="l">Peers</div></div>
+          <div class="c3d-stat"><div class="n" style="color:var(--orange)">3</div><div class="l">Due Today</div></div>
+        </div>
+        <div class="mini-bars">
+          <div class="mb-row"><span class="mb-sub">Mathematics</span><div class="mb-track"><div class="mb-fill" style="width:88%;background:var(--green)"></div></div><span class="mb-pct" style="color:var(--green)">88%</span></div>
+          <div class="mb-row"><span class="mb-sub">DSA</span><div class="mb-track"><div class="mb-fill" style="width:76%;background:var(--gold)"></div></div><span class="mb-pct" style="color:var(--gold)">76%</span></div>
+          <div class="mb-row"><span class="mb-sub">Economics</span><div class="mb-track"><div class="mb-fill" style="width:68%;background:var(--orange)"></div></div><span class="mb-pct" style="color:var(--orange)">68%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PHOTO STRIP ══ -->
+<div class="photo-strip">
+  <div class="strip-track" id="stripTrack"></div>
+</div>
+
+<!-- ══ FEATURES ══ -->
+<div class="sec-wrap" id="features" style="background:var(--bg)">
+  <div class="inner">
+    <div class="feat-top reveal">
+      <div>
+        <div class="sec-label">Core Features</div>
+        <h2 class="sec-h">6 Problems.<br>1 Platform.</h2>
+      </div>
+      <p class="sec-sub" style="align-self:end">We mapped every pain point Indian college students face — and built a direct fix for each one. No fluff. Just solutions.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="fc a1 reveal"><div class="fc-glow"></div><div class="fc-top"><div class="fc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="3" stroke="#3b9eff" stroke-width="1.5"/><path d="M3 9h18M8 2v4M16 2v4" stroke="#3b9eff" stroke-width="1.5" stroke-linecap="round"/><rect x="7" y="13" width="3" height="3" rx="1" fill="#3b9eff"/><rect x="11.5" y="13" width="3" height="3" rx="1" fill="#3b9eff" opacity="0.5"/></svg></div><span class="fc-num">01</span></div><div class="fc-tag">Timetable Chaos</div><h3>Smart Scheduling</h3><p>Auto-sync with your college portal. Weekly overview with rescheduling alerts, room numbers, and professor info.</p><div class="fc-arrow">Explore →</div></div>
+      <div class="fc a2 reveal rd1"><div class="fc-glow"></div><div class="fc-top"><div class="fc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#a855f7" stroke-width="1.5"/><path d="M12 7v5l3 3" stroke="#a855f7" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="#a855f7"/></svg></div><span class="fc-num">02</span></div><div class="fc-tag">Attendance Anxiety</div><h3>Attendance Tracker</h3><p>Real-time % with warnings at 78% & 75%. Built-in calculator: "how many can I skip?" answered instantly.</p><div class="fc-arrow">Explore →</div></div>
+      <div class="fc a3 reveal rd2"><div class="fc-glow"></div><div class="fc-top"><div class="fc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20" stroke="#10f5a0" stroke-width="1.5" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="#10f5a0" stroke-width="1.5"/></svg></div><span class="fc-num">03</span></div><div class="fc-tag">Scattered Resources</div><h3>Resource Hub</h3><p>Notes, PYQs, lab manuals, video lectures — organized by subject, semester, and college. Find anything in seconds.</p><div class="fc-arrow">Explore →</div></div>
+      <div class="fc a4 reveal rd1"><div class="fc-glow"></div><div class="fc-top"><div class="fc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="4" stroke="#ff6b2b" stroke-width="1.5"/><circle cx="16" cy="11" r="3" stroke="#ff6b2b" stroke-width="1.5" opacity="0.55"/><path d="M2 21c0-3.314 3.134-6 7-6s7 2.686 7 6" stroke="#ff6b2b" stroke-width="1.5" stroke-linecap="round"/></svg></div><span class="fc-num">04</span></div><div class="fc-tag">Isolation</div><h3>Peer Connect</h3><p>Find your study tribe by branch, skills, and semester. Build project teams without awkward class shoutouts.</p><div class="fc-arrow">Join Free →</div></div>
+      <div class="fc a5 reveal rd2"><div class="fc-glow"></div><div class="fc-top"><div class="fc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="#fbbf24" stroke-width="1.5"/><path d="M8 13l2 2 4-4" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="fc-num">05</span></div><div class="fc-tag">Assignment Overload</div><h3>Task Manager</h3><p>Deadlines, priorities, reminders. Cross-subject view shows everything due — ranked by urgency and date.</p><div class="fc-arrow">Explore →</div></div>
+      <div class="fc a6 reveal rd3"><div class="fc-glow"></div><div class="fc-top"><div class="fc-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="#f472b6" stroke-width="1.5"/><path d="M13.73 21a2 2 0 01-3.46 0" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round"/><circle cx="18" cy="5" r="3" fill="var(--orange)" stroke="var(--bg)" stroke-width="1.5"/></svg></div><span class="fc-num">06</span></div><div class="fc-tag">Missed Notices</div><h3>Smart Alerts</h3><p>Placement drives, seminars, fee deadlines — personalized to your branch, year, and interests. Never miss again.</p><div class="fc-arrow">Explore →</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DEMO SECTION ══ -->
+<div class="demo-section" id="demo">
+  <div class="demo-inner">
+    <div class="reveal">
+      <div class="sec-label">Live Preview</div>
+      <h2 class="sec-h">See It<br>In Action</h2>
+      <p class="sec-sub">Real interfaces, real data. This is exactly what you use every day on CampusFix.</p>
+      <div class="demo-tabs">
+        <button class="dtab on" onclick="swDemo(this,'pane-tt')">
+          <svg viewBox="0 0 14 14" fill="none" width="14" height="14"><rect x="1" y="2" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M1 6h12M5 2v2M9 2v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Timetable
+        </button>
+        <button class="dtab" onclick="swDemo(this,'pane-att')">
+          <svg viewBox="0 0 14 14" fill="none" width="14" height="14"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M7 4v3l2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Attendance
+        </button>
+        <button class="dtab" onclick="swDemo(this,'pane-peers')">
+          <svg viewBox="0 0 14 14" fill="none" width="14" height="14"><circle cx="5" cy="5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M1 12c0-2.2 1.8-4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M8 13c0-1.1.9-2 2-2s2 .9 2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Peers
+        </button>
+      </div>
+    </div>
+    <div class="demo-ui reveal rd1">
+      <div class="dui-head">
+        <div class="dui-dots"><span></span><span></span><span></span></div>
+        <div class="dui-title">CampusFix — Sem 5 · CSE</div>
+        <div style="font-size:0.7rem;color:var(--dim)">Live</div>
+      </div>
+      <div id="pane-tt" class="dpane on">
+        <div class="day-bar">
+          <button class="dpill on" onclick="selDay(this,'tt-mon')">Mon</button>
+          <button class="dpill" onclick="selDay(this,'tt-tue')">Tue</button>
+          <button class="dpill" onclick="selDay(this,'tt-wed')">Wed</button>
+          <button class="dpill" onclick="selDay(this,'tt-thu')">Thu</button>
+          <button class="dpill" onclick="selDay(this,'tt-fri')">Fri</button>
+        </div>
+        <div id="tt-mon">
+          <div class="tslot"><span class="ttime">8:00</span><div class="tbar tb-math"><div class="tn">Engineering Mathematics III</div><div class="tl">Room 204 · Prof. Sharma</div></div></div>
+          <div class="tslot"><span class="ttime">9:00</span><div class="tbar tb-dsa"><div class="tn">Data Structures & Algorithms</div><div class="tl">Lab 3 · Prof. Patil</div></div></div>
+          <div class="tslot"><span class="ttime">10:00</span><div class="tbar tb-free"><div class="tn">Free Period</div><div class="tl">Library / Self Study</div></div></div>
+          <div class="tslot"><span class="ttime">11:00</span><div class="tbar tb-phy"><div class="tn">Engineering Physics</div><div class="tl">Room 101 · Prof. Kulkarni</div></div></div>
+          <div class="tslot"><span class="ttime">14:00</span><div class="tbar tb-eco"><div class="tn">Economics & Management</div><div class="tl">Room 302 · Prof. Desai</div></div></div>
+        </div>
+        <div id="tt-tue" style="display:none">
+          <div class="tslot"><span class="ttime">8:00</span><div class="tbar tb-dsa"><div class="tn">Data Structures</div><div class="tl">Room 302 · Prof. Patil</div></div></div>
+          <div class="tslot"><span class="ttime">9:00</span><div class="tbar tb-phy"><div class="tn">Physics Lab</div><div class="tl">Science Lab · Prof. Kulkarni</div></div></div>
+          <div class="tslot"><span class="ttime">11:00</span><div class="tbar tb-math"><div class="tn">Mathematics</div><div class="tl">Room 204 · Prof. Sharma</div></div></div>
+          <div class="tslot"><span class="ttime">14:00</span><div class="tbar tb-os"><div class="tn">Operating Systems</div><div class="tl">Room 205 · Prof. More</div></div></div>
+        </div>
+        <div id="tt-wed" style="display:none">
+          <div class="tslot"><span class="ttime">8:00</span><div class="tbar tb-os"><div class="tn">Operating Systems</div><div class="tl">Room 205 · Prof. More</div></div></div>
+          <div class="tslot"><span class="ttime">10:00</span><div class="tbar tb-dsa"><div class="tn">DSA Lab</div><div class="tl">Computer Lab 2 · Prof. Patil</div></div></div>
+          <div class="tslot"><span class="ttime">14:00</span><div class="tbar tb-eco"><div class="tn">Economics</div><div class="tl">Room 302 · Prof. Desai</div></div></div>
+        </div>
+        <div id="tt-thu" style="display:none">
+          <div class="tslot"><span class="ttime">9:00</span><div class="tbar tb-math"><div class="tn">Mathematics</div><div class="tl">Room 204 · Prof. Sharma</div></div></div>
+          <div class="tslot"><span class="ttime">10:00</span><div class="tbar tb-free"><div class="tn">Free Period</div><div class="tl">Canteen / Library</div></div></div>
+          <div class="tslot"><span class="ttime">11:00</span><div class="tbar tb-phy"><div class="tn">Physics</div><div class="tl">Room 101 · Prof. Kulkarni</div></div></div>
+        </div>
+        <div id="tt-fri" style="display:none">
+          <div class="tslot"><span class="ttime">8:00</span><div class="tbar tb-eco"><div class="tn">Economics</div><div class="tl">Room 302 · Prof. Desai</div></div></div>
+          <div class="tslot"><span class="ttime">10:00</span><div class="tbar tb-os"><div class="tn">OS Lab</div><div class="tl">Lab 2 · Prof. More</div></div></div>
+          <div class="tslot"><span class="ttime">14:00</span><div class="tbar tb-math"><div class="tn">Mathematics</div><div class="tl">Room 204 · Prof. Sharma</div></div></div>
+        </div>
+      </div>
+      <div id="pane-att" class="dpane">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0.4rem 0 1rem;font-size:0.8rem"><span style="color:var(--muted)">Semester 5 — All Subjects</span><span style="color:var(--orange);font-size:0.7rem;font-weight:700;background:rgba(255,107,43,0.1);padding:3px 10px;border-radius:20px">⚠ 75% Min</span></div>
+        <div class="att-list">
+          <div class="al-row"><span class="al-sub">Mathematics III</span><div class="al-track"><div class="al-fill" style="width:88%;background:var(--green)"></div></div><div class="al-right"><div class="al-pct" style="color:var(--green)">88%</div></div></div>
+          <div class="al-row"><span class="al-sub">Data Structures</span><div class="al-track"><div class="al-fill" style="width:76%;background:var(--gold)"></div></div><div class="al-right"><div class="al-pct" style="color:var(--gold)">76%</div><div class="al-warn">⚠ Near limit</div></div></div>
+          <div class="al-row"><span class="al-sub">Physics</span><div class="al-track"><div class="al-fill" style="width:92%;background:var(--green)"></div></div><div class="al-right"><div class="al-pct" style="color:var(--green)">92%</div></div></div>
+          <div class="al-row"><span class="al-sub">Economics</span><div class="al-track"><div class="al-fill" style="width:68%;background:var(--orange)"></div></div><div class="al-right"><div class="al-pct" style="color:var(--orange)">68%</div><div class="al-warn">🚨 Below 75%</div></div></div>
+          <div class="al-row"><span class="al-sub">OS</span><div class="al-track"><div class="al-fill" style="width:84%;background:var(--blue)"></div></div><div class="al-right"><div class="al-pct" style="color:var(--blue)">84%</div></div></div>
+        </div>
+      </div>
+      <div id="pane-peers" class="dpane">
+        <div style="display:flex;gap:6px;margin-bottom:1rem"><input style="flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:#fff;padding:8px 12px;border-radius:9px;font-size:0.79rem;font-family:var(--body);outline:none" placeholder="Search by name or skill..."/><button style="background:var(--blue);border:none;color:#fff;padding:8px 14px;border-radius:9px;font-size:0.79rem;font-weight:600;cursor:pointer;font-family:var(--body)">Find</button></div>
+        <div class="peer-list">
+          <div class="pl-row"><div class="pl-av" style="background:rgba(59,158,255,0.15);color:var(--blue)">AK</div><div><div class="pl-name">Arjun Kulkarni</div><div class="pl-branch">CSE · Sem 5</div></div><div class="pl-skills"><span class="pl-sk">DSA</span><span class="pl-sk">Python</span></div><button class="pl-btn" onclick="this.textContent='Connected ✓';this.style.background='var(--green)';this.style.borderColor='var(--green)';this.style.color='#000'">Connect</button></div>
+          <div class="pl-row"><div class="pl-av" style="background:rgba(244,114,182,0.15);color:var(--pink)">PS</div><div><div class="pl-name">Priya Sharma</div><div class="pl-branch">IT · Sem 5</div></div><div class="pl-skills"><span class="pl-sk">React</span><span class="pl-sk">UI</span></div><button class="pl-btn" onclick="this.textContent='Connected ✓';this.style.background='var(--green)';this.style.borderColor='var(--green)';this.style.color='#000'">Connect</button></div>
+          <div class="pl-row"><div class="pl-av" style="background:rgba(16,245,160,0.15);color:var(--green)">RM</div><div><div class="pl-name">Rahul More</div><div class="pl-branch">Mech · Sem 5</div></div><div class="pl-skills"><span class="pl-sk">CAD</span><span class="pl-sk">MATLAB</span></div><button class="pl-btn" onclick="this.textContent='Connected ✓';this.style.background='var(--green)';this.style.borderColor='var(--green)';this.style.color='#000'">Connect</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ IMAGE + WHY ══ -->
+<div class="img-wrap">
+  <div class="img-inner">
+    <div class="collage reveal">
+      <div class="col-main"></div>
+      <div class="col-sec"></div>
+      <div class="col-float"><div class="fl">Peers Connected</div><div class="fv">+12 This Week</div></div>
+      <div class="col-badge">Real Students</div>
+    </div>
+    <div class="reveal rd1">
+      <div class="sec-label">Why CampusFix</div>
+      <h2 class="sec-h">Designed for the<br>Indian Campus<br><span class="gb">Reality</span></h2>
+      <p class="sec-sub" style="margin-bottom:0">We didn't copy Western edu-tech apps. We sat with students in Nashik, Pune, Mumbai — and built exactly what they told us they needed.</p>
+      <div class="why-list">
+        <div class="why-item"><div class="why-icon" style="background:rgba(16,245,160,0.1)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9l4 4 8-8" stroke="#10f5a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="why-title">Works with Your College Portal</div><div class="why-desc">Integrates with Mumbai University, SPPU, RGPV and 50+ Indian universities.</div></div></div>
+        <div class="why-item"><div class="why-icon" style="background:rgba(59,158,255,0.1)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9l4 4 8-8" stroke="#3b9eff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="why-title">Attendance Alerts That Actually Help</div><div class="why-desc">Warns you before you're debarred — at 78%, 75%, and a final 70% red alert.</div></div></div>
+        <div class="why-item"><div class="why-icon" style="background:rgba(255,107,43,0.1)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9l4 4 8-8" stroke="#ff6b2b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="why-title">Campus-Specific Resources</div><div class="why-desc">Notes and PYQs tagged to your exact college and university syllabus — not generic stuff.</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SETTINGS ══ -->
+<div class="sec-wrap" id="settings" style="background:var(--bg)">
+  <div class="inner">
+    <div class="toggle-top reveal">
+      <div>
+        <div class="sec-label">Personalize It</div>
+        <h2 class="sec-h">Your App,<br>Your Rules</h2>
+        <p class="sec-sub">Toggle exactly what matters to you. CampusFix adapts to every student's unique schedule.</p>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.6rem">
+        <div style="font-size:0.7rem;color:var(--muted);margin-bottom:1.1rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:700">Quick Preferences</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.85rem"><span>Attendance Warnings</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.85rem"><span>Exam Reminders</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.85rem"><span>Peer Suggestions</span><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.85rem"><span>Placement Alerts</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="toggle-grid reveal">
+      <div class="tg-card"><div class="tg-left"><div class="tg-icon" style="background:rgba(59,158,255,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="3" width="16" height="15" rx="2.5" stroke="#3b9eff" stroke-width="1.3"/><path d="M2 8h16M7 3v2M13 3v2" stroke="#3b9eff" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="tg-name">Timetable Sync</div><div class="tg-desc">Auto-pull from portal</div></div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="tg-card"><div class="tg-left"><div class="tg-icon" style="background:rgba(168,85,247,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="#a855f7" stroke-width="1.3"/><path d="M10 6v4l3 3" stroke="#a855f7" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="tg-name">Live Attendance</div><div class="tg-desc">Real-time tracking</div></div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="tg-card"><div class="tg-left"><div class="tg-icon" style="background:rgba(16,245,160,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 16V5a2 2 0 012-2h10a2 2 0 012 2v11" stroke="#10f5a0" stroke-width="1.3"/><path d="M3 16h14M7.5 9h5M7.5 12h3" stroke="#10f5a0" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="tg-name">Resource Hub</div><div class="tg-desc">Notes & PYQs</div></div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="tg-card"><div class="tg-left"><div class="tg-icon" style="background:rgba(255,107,43,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="7" cy="7" r="3" stroke="#ff6b2b" stroke-width="1.3"/><circle cx="14" cy="7" r="3" stroke="#ff6b2b" stroke-width="1.3" opacity="0.45"/><path d="M2 17c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="#ff6b2b" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="tg-name">Peer Connect</div><div class="tg-desc">Find study groups</div></div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      <div class="tg-card"><div class="tg-left"><div class="tg-icon" style="background:rgba(251,191,36,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" stroke="#fbbf24" stroke-width="1.3"/><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="#fbbf24" stroke-width="1.3" opacity="0.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="#fbbf24" stroke-width="1.3" opacity="0.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="#fbbf24" stroke-width="1.3"/></svg></div><div><div class="tg-name">Task Board</div><div class="tg-desc">Assignment deadlines</div></div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="tg-card"><div class="tg-left"><div class="tg-icon" style="background:rgba(244,114,182,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5C7 2.5 4.5 5 4.5 7.5v4.5l-2 2.5h15l-2-2.5V7.5C15.5 5 13 2.5 10 2.5z" stroke="#f472b6" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.5 14.5v.5a2.5 2.5 0 005 0v-.5" stroke="#f472b6" stroke-width="1.3"/></svg></div><div><div class="tg-name">Smart Alerts</div><div class="tg-desc">Events & placements</div></div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PEERS ══ -->
+<div class="sec-wrap" id="peers" style="background:var(--surface);border-top:1px solid var(--border)">
+  <div class="inner">
+    <div class="peers-top reveal">
+      <div>
+        <div class="sec-label">Peer Network</div>
+        <h2 class="sec-h">Find Your<br>Study Tribe</h2>
+        <p class="sec-sub">Stop studying alone. Find classmates filtered by branch, semester, skills, and availability.</p>
+      </div>
+      <div>
+        <div class="search-bar"><input class="s-input" placeholder="Search by name, skill, or branch..."/><button class="s-btn">Search</button></div>
+        <div class="filter-chips">
+          <button class="fchip on" onclick="chip(this)">All</button>
+          <button class="fchip" onclick="chip(this)">CSE</button>
+          <button class="fchip" onclick="chip(this)">IT</button>
+          <button class="fchip" onclick="chip(this)">Mech</button>
+          <button class="fchip" onclick="chip(this)">Electronics</button>
+          <button class="fchip" onclick="chip(this)">Sem 5</button>
+          <button class="fchip" onclick="chip(this)">Sem 6</button>
+        </div>
+      </div>
+    </div>
+    <div class="peers-grid reveal">
+      <div class="p-card pc1"><div class="p-av" style="background:rgba(59,158,255,0.15);color:var(--blue)">AK</div><div class="p-name">Arjun Kulkarni</div><div class="p-branch">Computer Engg · Sem 5</div><div class="p-skills"><span class="psk">DSA</span><span class="psk">Python</span><span class="psk">ML</span></div><button class="p-btn" onclick="this.textContent='Connected ✓';this.style.background='var(--green)';this.style.borderColor='var(--green)';this.style.color='#000'">Connect</button></div>
+      <div class="p-card pc2"><div class="p-av" style="background:rgba(244,114,182,0.15);color:var(--pink)">PS</div><div class="p-name">Priya Sharma</div><div class="p-branch">IT Engineering · Sem 5</div><div class="p-skills"><span class="psk">React</span><span class="psk">Node</span><span class="psk">UI/UX</span></div><button class="p-btn" onclick="this.textContent='Connected ✓';this.style.background='var(--green)';this.style.borderColor='var(--green)';this.style.color='#000'">Connect</button></div>
+      <div class="p-card pc3"><div class="p-av" style="background:rgba(16,245,160,0.15);color:var(--green)">RM</div><div class="p-name">Rahul More</div><div class="p-branch">Mechanical · Sem 5</div><div class="p-skills"><span class="psk">CAD</span><span class="psk">MATLAB</span><span class="psk">AutoCAD</span></div><button class="p-btn" onclick="this.textContent='Connected ✓';this.style.background='var(--green)';this.style.borderColor='var(--green)';this.style.color='#000'">Connect</button></div>
+      <div class="p-card pc4"><div class="p-av" style="background:rgba(251,191,36,0.15);color:var(--gold)">SD</div><div class="p-name">Sneha Desai</div><div class="p-branch">Electronics · Sem 5</div><div class="p-skills"><span class="psk">VLSI</span><span class="psk">Arduino</span><span class="psk">C++</span></div><button class="p-btn" onclick="this.textContent='Connected ✓';this.style.background='var(--green)';this.style.borderColor='var(--green)';this.style.color='#000'">Connect</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESOURCES ══ -->
+<div class="sec-wrap" id="resources" style="background:var(--bg)">
+  <div class="inner">
+    <div class="res-top reveal">
+      <div><div class="sec-label">Resource Hub</div><h2 class="sec-h">Everything You<br>Need to Study</h2></div>
+      <p class="sec-sub" style="max-width:360px">Notes, PYQs, lab manuals, video lectures — perfectly organized. Find anything in seconds.</p>
+    </div>
+    <div class="res-grid reveal">
+      <div class="r-card r1"><div class="r-ic" style="background:rgba(59,158,255,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 16V5a2 2 0 012-2h8a2 2 0 012 2v11M4 16h12M7 9h6M7 12.5h4" stroke="#3b9eff" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="r-name">Lecture Notes</div><div class="r-meta">All subjects · PDF</div></div><span class="r-arrow">→</span></div>
+      <div class="r-card r2"><div class="r-ic" style="background:rgba(168,85,247,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="#a855f7" stroke-width="1.3"/><path d="M7 7h6M7 10h6M7 13h4" stroke="#a855f7" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="r-name">Previous Year Papers</div><div class="r-meta">Last 10 years</div></div><span class="r-arrow">→</span></div>
+      <div class="r-card r3"><div class="r-ic" style="background:rgba(16,245,160,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M8 2v8L4 17h12l-4-7V2M7 2h6" stroke="#10f5a0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="r-name">Lab Manuals</div><div class="r-meta">Physics, Chem, CS</div></div><span class="r-arrow">→</span></div>
+      <div class="r-card r4"><div class="r-ic" style="background:rgba(255,107,43,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="#ff6b2b" stroke-width="1.3"/><path d="M8.5 8l3 2-3 2V8z" fill="#ff6b2b"/></svg></div><div><div class="r-name">Video Lectures</div><div class="r-meta">NPTEL + YouTube</div></div><span class="r-arrow">→</span></div>
+      <div class="r-card r5"><div class="r-ic" style="background:rgba(251,191,36,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="#fbbf24" stroke-width="1.3"/><path d="M7 7h6M7 10h6M7 13h4" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="r-name">Syllabus & Units</div><div class="r-meta">University aligned</div></div><span class="r-arrow">→</span></div>
+      <div class="r-card r6"><div class="r-ic" style="background:rgba(244,114,182,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3l2 4h4l-3 3 1 4-4-2.5L6 14l1-4-3-3h4L10 3z" stroke="#f472b6" stroke-width="1.3" stroke-linejoin="round"/></svg></div><div><div class="r-name">Project Ideas</div><div class="r-meta">With source code</div></div><span class="r-arrow">→</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FINAL CTA ══ -->
+<div class="final-cta">
+  <div class="stat-strip reveal">
+    <div class="stat-item"><div class="stat-val"><span id="cnt1">0</span>K+</div><div class="stat-lab">Students</div></div>
+    <div class="stat-item"><div class="stat-val"><span id="cnt2">0</span>+</div><div class="stat-lab">Colleges</div></div>
+    <div class="stat-item"><div class="stat-val"><span id="cnt3">0</span>%</div><div class="stat-lab">Satisfaction</div></div>
+    <div class="stat-item"><div class="stat-val"><span id="cnt4">0</span>+</div><div class="stat-lab">Issues Resolved</div></div>
+  </div>
+  <div class="sec-label" style="justify-content:center;margin-bottom:1rem">Get Started Today</div>
+  <h2 class="reveal">Stop Struggling.<br>Start <span class="go">Succeeding.</span></h2>
+  <p class="reveal">Join 40,000+ students across India who fixed their college life with CampusFix.</p>
+  <div class="cta-row reveal">
+    <button class="cta-main" onclick="openDashboard()">Join Free — No Credit Card</button>
+    <button class="cta-sec" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">See Features</button>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="foot-logo">Campus<span>Fix</span></div>
+  <p>© 2025 CampusFix · Built for Indian Students · Nashik, Maharashtra 🎓</p>
+  <div class="foot-links"><a>Privacy</a><a>Terms</a><a>Contact</a><a>Instagram</a></div>
+</footer>
+
+<!-- ════════════════════════════════════
+     AI CHATBOT + VOICE BOT WIDGET
+════════════════════════════════════ -->
+<!-- ════════════════════════════════════════════
+     STUDENT DASHBOARD (separate, hidden by default)
+════════════════════════════════════════════ -->
+<div id="studentDashboard">
+
+  <!-- Dashboard Navbar -->
+  <div class="db-navbar">
+    <div class="db-nav-left">
+      <button class="db-back" onclick="closeDashboard()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to Home
+      </button>
+      <div class="db-logo">Campus<span>Fix</span></div>
+    </div>
+    <div class="db-nav-right">
+      <div class="db-notif" title="Notifications">
+        <div class="db-notif-dot"></div>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5C5.5 1.5 3.5 3.5 3.5 6v4l-1.5 2h12L12.5 10V6C12.5 3.5 10.5 1.5 8 1.5z" stroke="currentColor" stroke-width="1.2"/><path d="M6 12.5a2 2 0 004 0" stroke="currentColor" stroke-width="1.2"/></svg>
+      </div>
+      <div class="db-profile">
+        <div class="db-avatar">KP</div>
+        <div>
+          <div class="db-uname">Kaustubh P.</div>
+          <div class="db-branch">CSE · Sem 5</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Body -->
+  <div class="db-body">
+
+    <!-- Sidebar -->
+    <div class="db-sidebar">
+      <div class="db-sid-label">Main</div>
+      <button class="db-tab active" onclick="dbSwitch(this,'db-overview')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.2" opacity="0.4"/></svg>
+        <span>Overview</span>
+      </button>
+      <button class="db-tab" onclick="dbSwitch(this,'db-timetable')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M1 6h14M5 2v2M11 2v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span>Timetable</span>
+      </button>
+      <button class="db-tab" onclick="dbSwitch(this,'db-attendance')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.5v3.5l2.5 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span>Attendance</span>
+        <span class="db-tab-badge">!</span>
+      </button>
+      <div class="db-sid-label">Connect</div>
+      <button class="db-tab" onclick="dbSwitch(this,'db-peers')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5.5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M1 14c0-2.761 2.239-5 5-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><path d="M10 14c0-1.38.895-2.5 2-2.5s2 1.12 2 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/></svg>
+        <span>Peers</span>
+      </button>
+      <button class="db-tab" onclick="dbSwitch(this,'db-resources')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13V4a2 2 0 012-2h6a2 2 0 012 2v9" stroke="currentColor" stroke-width="1.2"/><path d="M3 13h10M6 6h4M6 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span>Resources</span>
+      </button>
+      <div class="db-sid-label">Study</div>
+      <button class="db-tab" onclick="dbSwitch(this,'db-tasks')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Tasks</span>
+        <span class="db-tab-badge">3</span>
+      </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="db-main">
+
+      <!-- ── OVERVIEW ── -->
+      <div class="db-pane active" id="db-overview">
+        <div class="db-greeting">
+          <h2>Good morning, Kaustubh 👋</h2>
+          <p>Here's your campus snapshot for today — Saturday, 19 Apr 2025</p>
+        </div>
+        <div class="db-stats-row">
+          <div class="db-stat-card sc1">
+            <div class="db-sc-label"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#10f5a0" stroke-width="1.2"/><path d="M6 3v3l2 2" stroke="#10f5a0" stroke-width="1.2" stroke-linecap="round"/></svg> Avg Attendance</div>
+            <div class="db-sc-val" style="color:var(--green)">82%</div>
+            <div class="db-sc-sub">5 subjects tracked</div>
+            <div class="db-sc-trend warn">⚠ Economics at 68%</div>
+          </div>
+          <div class="db-stat-card sc2">
+            <div class="db-sc-label"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="4.5" cy="4" r="2.5" stroke="#3b9eff" stroke-width="1.2"/><path d="M1 10c0-1.933 1.567-3.5 3.5-3.5" stroke="#3b9eff" stroke-width="1.2" stroke-linecap="round"/><circle cx="9" cy="7" r="2" stroke="#3b9eff" stroke-width="1.2" opacity="0.5"/></svg> Peers</div>
+            <div class="db-sc-val" style="color:var(--blue)">12</div>
+            <div class="db-sc-sub">Connected this semester</div>
+            <div class="db-sc-trend up">↑ 3 new this week</div>
+          </div>
+          <div class="db-stat-card sc3">
+            <div class="db-sc-label"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="1.5" stroke="#ff6b2b" stroke-width="1.2"/><path d="M3.5 6l2 2 3-3" stroke="#ff6b2b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/></svg> Due Today</div>
+            <div class="db-sc-val" style="color:var(--orange)">3</div>
+            <div class="db-sc-sub">Assignments pending</div>
+            <div class="db-sc-trend bad">🚨 1 overdue</div>
+          </div>
+          <div class="db-stat-card sc4">
+            <div class="db-sc-label"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 10V4a1.5 1.5 0 011.5-1.5H9M3 10h7M5 6h3M5 8h2" stroke="#a855f7" stroke-width="1.2" stroke-linecap="round"/></svg> Resources Saved</div>
+            <div class="db-sc-val" style="color:var(--violet)">24</div>
+            <div class="db-sc-sub">Notes & PYQs bookmarked</div>
+            <div class="db-sc-trend up">↑ 6 new PDFs</div>
+          </div>
+        </div>
+
+        <div class="db-2col">
+          <!-- Today's Classes -->
+          <div class="db-widget">
+            <div class="db-widget-head">
+              <div class="db-widget-title">📅 Today's Classes</div>
+              <button class="db-widget-link" onclick="dbSwitchById('db-timetable')">Full Timetable →</button>
+            </div>
+            <div class="db-today-slot"><span class="db-ts-time">8:00</span><div class="db-ts-bar tb-dsa"><div class="tn">Data Structures & Algorithms</div><div class="tl">Lab 3 · Prof. Patil</div></div></div>
+            <div class="db-today-slot"><span class="db-ts-time">10:00</span><div class="db-ts-bar db-ts-now tb-math"><div class="tn">Engineering Mathematics III</div><div class="tl">Room 204 · Prof. Sharma</div></div></div>
+            <div class="db-today-slot"><span class="db-ts-time">11:00</span><div class="db-ts-bar tb-phy"><div class="tn">Engineering Physics</div><div class="tl">Room 101 · Prof. Kulkarni</div></div></div>
+            <div class="db-today-slot"><span class="db-ts-time">14:00</span><div class="db-ts-bar tb-eco"><div class="tn">Economics & Management</div><div class="tl">Room 302 · Prof. Desai</div></div></div>
+          </div>
+          <!-- Attendance Quick -->
+          <div class="db-widget">
+            <div class="db-widget-head">
+              <div class="db-widget-title">📊 Attendance</div>
+              <button class="db-widget-link" onclick="dbSwitchById('db-attendance')">View All →</button>
+            </div>
+            <div class="db-att-row"><span class="db-att-name">Mathematics</span><div class="db-att-track"><div class="db-att-fill" style="width:88%;background:var(--green)"></div></div><span class="db-att-pct" style="color:var(--green)">88%</span></div>
+            <div class="db-att-row"><span class="db-att-name">DSA</span><div class="db-att-track"><div class="db-att-fill" style="width:76%;background:var(--gold)"></div></div><span class="db-att-pct" style="color:var(--gold)">76%</span></div>
+            <div class="db-att-row"><span class="db-att-name">Physics</span><div class="db-att-track"><div class="db-att-fill" style="width:92%;background:var(--green)"></div></div><span class="db-att-pct" style="color:var(--green)">92%</span></div>
+            <div class="db-att-row"><span class="db-att-name">Economics</span><div class="db-att-track"><div class="db-att-fill" style="width:68%;background:var(--orange)"></div></div><span class="db-att-pct" style="color:var(--orange)">68%</span></div>
+            <div class="db-att-row"><span class="db-att-name">OS</span><div class="db-att-track"><div class="db-att-fill" style="width:84%;background:var(--blue)"></div></div><span class="db-att-pct" style="color:var(--blue)">84%</span></div>
+          </div>
+        </div>
+
+        <div class="db-2col">
+          <!-- Tasks -->
+          <div class="db-widget">
+            <div class="db-widget-head">
+              <div class="db-widget-title">✅ Upcoming Tasks</div>
+              <button class="db-widget-link" onclick="dbSwitchById('db-tasks')">All Tasks →</button>
+            </div>
+            <div class="db-task" onclick="this.classList.toggle('done')">
+              <div class="db-task-check">✓</div>
+              <div><div class="db-task-title">DSA Assignment — Trees & Graphs</div><div class="db-task-meta">Due: Today, 5 PM · Prof. Patil</div></div>
+              <span class="db-task-badge urgent">Urgent</span>
+            </div>
+            <div class="db-task" onclick="this.classList.toggle('done')">
+              <div class="db-task-check">✓</div>
+              <div><div class="db-task-title">Physics Lab Report — Pendulum Exp</div><div class="db-task-meta">Due: Tomorrow · Prof. Kulkarni</div></div>
+              <span class="db-task-badge today">Today</span>
+            </div>
+            <div class="db-task" onclick="this.classList.toggle('done')">
+              <div class="db-task-check">✓</div>
+              <div><div class="db-task-title">Economics Case Study Submission</div><div class="db-task-meta">Due: Apr 22 · Prof. Desai</div></div>
+              <span class="db-task-badge week">This Week</span>
+            </div>
+          </div>
+          <!-- Alerts -->
+          <div class="db-widget">
+            <div class="db-widget-head">
+              <div class="db-widget-title">🔔 Campus Alerts</div>
+              <button class="db-widget-link">Mark all read</button>
+            </div>
+            <div class="db-alerts">
+              <div class="db-alert">
+                <div class="db-alert-icon" style="background:rgba(255,107,43,0.1)">💼</div>
+                <div><div class="db-alert-title">TCS Placement Drive</div><div class="db-alert-sub">CSE, IT · Apr 25 · Reg. closes Apr 22</div></div>
+                <div class="db-alert-time">2h ago</div>
+              </div>
+              <div class="db-alert">
+                <div class="db-alert-icon" style="background:rgba(59,158,255,0.1)">📝</div>
+                <div><div class="db-alert-title">Mid-sem Timetable Released</div><div class="db-alert-sub">Exams start May 3 — check schedule</div></div>
+                <div class="db-alert-time">5h ago</div>
+              </div>
+              <div class="db-alert">
+                <div class="db-alert-icon" style="background:rgba(16,245,160,0.1)">🎓</div>
+                <div><div class="db-alert-title">Hackathon — Smart India</div><div class="db-alert-sub">Teams of 6 · Register by Apr 28</div></div>
+                <div class="db-alert-time">1d ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TIMETABLE ── -->
+      <div class="db-pane" id="db-timetable">
+        <div class="db-greeting">
+          <h2>📅 Your Timetable</h2>
+          <p>Semester 5 · CSE · Academic Year 2024–25</p>
+        </div>
+        <div class="db-tt-days">
+          <button class="db-day-btn on" onclick="dbSelDay(this,'dbt-mon')">Monday</button>
+          <button class="db-day-btn" onclick="dbSelDay(this,'dbt-tue')">Tuesday</button>
+          <button class="db-day-btn" onclick="dbSelDay(this,'dbt-wed')">Wednesday</button>
+          <button class="db-day-btn" onclick="dbSelDay(this,'dbt-thu')">Thursday</button>
+          <button class="db-day-btn" onclick="dbSelDay(this,'dbt-fri')">Friday</button>
+        </div>
+        <div class="db-tt-content">
+          <div id="dbt-mon">
+            <div class="tslot"><span class="ttime">8:00</span><div class="tbar tb-math"><div class="tn">Engineering Mathematics III</div><div class="tl">Room 204 · Prof. Sharma</div></div></div>
+            <div class="tslot"><span class="ttime">9:00</span><div class="tbar tb-dsa"><div class="tn">Data Structures & Algorithms</div><div class="tl">Lab 3 · Prof. Patil</div></div></div>
+            <div class="tslot"><span class="ttime">10:00</span><div class="tbar tb-free"><div class="tn">Free Period</div><div class="tl">Library / Self Study</div></div></div>
+            <div class="tslot"><span class="ttime">11:00</span><div class="tbar tb-phy"><div class="tn">Engineering Physics</div><div class="tl">Room 101 · Prof. Kulkarni</div></div></div>
+            <div class="tslot"><span class="ttime">14:00</span><div class="tbar tb-eco"><div class="tn">Economics & Management</div><div class="tl">Room 302 · Prof. Desai</div></div></div>
+          </div>
+          <div id="dbt-tue" style="display:none">
+            <div class="tslot"><span class="ttime">8:00</span><div class="tbar tb-dsa"><div class="tn">Data Structures</div><div class="tl">Room 302 · Prof. Patil</div></div></div>
+            <div class="tslot"><span class="ttime">9:00</span><div class="tbar tb-phy"><div class="tn">Physics Lab</div><div class="tl">Science Lab · Prof. Kulkarni</div></div></div>
+            <div class="tslot"><span class="ttime">11:00</span><div class="tbar tb-math"><div class="tn">Mathematics</div><div class="tl">Room 204 · Prof. Sharma</div></div></div>
+            <div class="tslot"><span class="ttime">14:00</span><div class="tbar tb-os"><div class="tn">Operating Systems</div><div class="tl">Room 205 · Prof. More</div></div></div>
+          </div>
+          <div id="dbt-wed" style="display:none">
+            <div class="tslot"><span class="ttime">8:00</span><div class="tbar tb-os"><div class="tn">Operating Systems</div><div class="tl">Room 205 · Prof. More</div></div></div>
+            <div class="tslot"><span class="ttime">10:00</span><div class="tbar tb-dsa"><div class="tn">DSA Lab</div><div class="tl">Computer Lab 2 · Prof. Patil</div></div></div>
+            <div class="tslot"><span class="ttime">14:00</span><div class="tbar tb-eco"><div class="tn">Economics</div><div class="tl">Room 302 · Prof. Desai</div></div></div>
+          </div>
+          <div id="dbt-thu" style="display:none">
+            <div class="tslot"><span class="ttime">9:00</span><div class="tbar tb-math"><div class="tn">Mathematics</div><div class="tl">Room 204 · Prof. Sharma</div></div></div>
+            <div class="tslot"><span class="ttime">10:00</span><div class="tbar tb-free"><div class="tn">Free Period</div><div class="tl">Canteen / Library</div></div></div>
+            <div class="tslot"><span class="ttime">11:00</span><div class="tbar tb-phy"><div class="tn">Physics</div><div class="tl">Room 101 · Prof. Kulkarni</div></div></div>
+          </div>
+          <div id="dbt-fri" style="display:none">
+            <div class="tslot"><span class="ttime">8:00</span><div class="tbar tb-eco"><div class="tn">Economics</div><div class="tl">Room 302 · Prof. Desai</div></div></div>
+            <div class="tslot"><span class="ttime">10:00</span><div class="tbar tb-os"><div class="tn">OS Lab</div><div class="tl">Lab 2 · Prof. More</div></div></div>
+            <div class="tslot"><span class="ttime">14:00</span><div class="tbar tb-math"><div class="tn">Mathematics</div><div class="tl">Room 204 · Prof. Sharma</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ATTENDANCE ── -->
+      <div class="db-pane" id="db-attendance">
+        <div class="db-greeting">
+          <h2>📊 Attendance Tracker</h2>
+          <p>Semester 5 · Min required: 75% · Keep it above 80% for buffer</p>
+        </div>
+        <div class="db-att-full-row">
+          <div style="flex:1"><div class="db-att-sub-name">Engineering Mathematics III</div><div class="db-att-sub-meta">28/32 classes · Prof. Sharma</div></div>
+          <div class="db-att-track2"><div class="db-att-fill2" style="width:88%;background:var(--green)"></div></div>
+          <div class="db-att-num" style="color:var(--green)">88%</div>
+          <div class="db-att-status ok">Safe ✓</div>
+        </div>
+        <div class="db-att-full-row">
+          <div style="flex:1"><div class="db-att-sub-name">Data Structures & Algorithms</div><div class="db-att-sub-meta">19/25 classes · Prof. Patil</div></div>
+          <div class="db-att-track2"><div class="db-att-fill2" style="width:76%;background:var(--gold)"></div></div>
+          <div class="db-att-num" style="color:var(--gold)">76%</div>
+          <div class="db-att-status warn">⚠ Near Limit</div>
+        </div>
+        <div class="db-att-full-row">
+          <div style="flex:1"><div class="db-att-sub-name">Engineering Physics</div><div class="db-att-sub-meta">23/25 classes · Prof. Kulkarni</div></div>
+          <div class="db-att-track2"><div class="db-att-fill2" style="width:92%;background:var(--green)"></div></div>
+          <div class="db-att-num" style="color:var(--green)">92%</div>
+          <div class="db-att-status ok">Safe ✓</div>
+        </div>
+        <div class="db-att-full-row">
+          <div style="flex:1"><div class="db-att-sub-name">Economics & Management</div><div class="db-att-sub-meta">17/25 classes · Prof. Desai</div></div>
+          <div class="db-att-track2"><div class="db-att-fill2" style="width:68%;background:#ff5555"></div></div>
+          <div class="db-att-num" style="color:#ff5555">68%</div>
+          <div class="db-att-status danger">🚨 Below 75%</div>
+        </div>
+        <div class="db-att-full-row">
+          <div style="flex:1"><div class="db-att-sub-name">Operating Systems</div><div class="db-att-sub-meta">21/25 classes · Prof. More</div></div>
+          <div class="db-att-track2"><div class="db-att-fill2" style="width:84%;background:var(--blue)"></div></div>
+          <div class="db-att-num" style="color:var(--blue)">84%</div>
+          <div class="db-att-status ok">Safe ✓</div>
+        </div>
+
+        <!-- Calculator -->
+        <div class="db-att-calc">
+          <h4>🧮 Skip Calculator — How many can I miss?</h4>
+          <div class="db-calc-row">
+            <div class="db-calc-label">Total lectures in semester</div>
+            <input class="db-calc-input" id="calcTotal" type="number" value="30" oninput="calcSkips()"/>
+          </div>
+          <div class="db-calc-row">
+            <div class="db-calc-label">Lectures attended so far</div>
+            <input class="db-calc-input" id="calcAttended" type="number" value="22" oninput="calcSkips()"/>
+          </div>
+          <div class="db-calc-result" id="calcResult">Loading…</div>
+        </div>
+      </div>
+
+      <!-- ── PEERS ── -->
+      <div class="db-pane" id="db-peers">
+        <div class="db-greeting">
+          <h2>👥 Peer Connect</h2>
+          <p>Find your study tribe by branch, skill, and semester</p>
+        </div>
+        <div class="db-search-bar">
+          <input class="db-search-input" placeholder="Search by name, skill, or branch…" id="dbPeerSearch"/>
+          <button class="db-search-btn">Search</button>
+        </div>
+        <div class="db-peers-grid">
+          <div class="db-peer-card">
+            <div class="db-peer-av" style="background:rgba(59,158,255,0.15);color:var(--blue)">AK</div>
+            <div class="db-peer-name">Arjun Kulkarni</div>
+            <div class="db-peer-branch">Computer Engg · Sem 5 · SPPU</div>
+            <div class="db-peer-skills"><span class="db-peer-sk">DSA</span><span class="db-peer-sk">Python</span><span class="db-peer-sk">ML</span></div>
+            <button class="db-peer-connect" onclick="dbConnect(this)">+ Connect</button>
+          </div>
+          <div class="db-peer-card">
+            <div class="db-peer-av" style="background:rgba(244,114,182,0.15);color:var(--pink)">PS</div>
+            <div class="db-peer-name">Priya Sharma</div>
+            <div class="db-peer-branch">IT Engineering · Sem 5 · SPPU</div>
+            <div class="db-peer-skills"><span class="db-peer-sk">React</span><span class="db-peer-sk">Node</span><span class="db-peer-sk">UI/UX</span></div>
+            <button class="db-peer-connect" onclick="dbConnect(this)">+ Connect</button>
+          </div>
+          <div class="db-peer-card">
+            <div class="db-peer-av" style="background:rgba(16,245,160,0.15);color:var(--green)">RM</div>
+            <div class="db-peer-name">Rahul More</div>
+            <div class="db-peer-branch">Mechanical · Sem 5 · SPPU</div>
+            <div class="db-peer-skills"><span class="db-peer-sk">CAD</span><span class="db-peer-sk">MATLAB</span><span class="db-peer-sk">AutoCAD</span></div>
+            <button class="db-peer-connect" onclick="dbConnect(this)">+ Connect</button>
+          </div>
+          <div class="db-peer-card">
+            <div class="db-peer-av" style="background:rgba(251,191,36,0.15);color:var(--gold)">SD</div>
+            <div class="db-peer-name">Sneha Desai</div>
+            <div class="db-peer-branch">Electronics · Sem 5 · SPPU</div>
+            <div class="db-peer-skills"><span class="db-peer-sk">VLSI</span><span class="db-peer-sk">Arduino</span><span class="db-peer-sk">C++</span></div>
+            <button class="db-peer-connect" onclick="dbConnect(this)">+ Connect</button>
+          </div>
+          <div class="db-peer-card">
+            <div class="db-peer-av" style="background:rgba(168,85,247,0.15);color:var(--violet)">VP</div>
+            <div class="db-peer-name">Varun Pawar</div>
+            <div class="db-peer-branch">Computer Engg · Sem 5 · SPPU</div>
+            <div class="db-peer-skills"><span class="db-peer-sk">Java</span><span class="db-peer-sk">Spring</span><span class="db-peer-sk">SQL</span></div>
+            <button class="db-peer-connect" onclick="dbConnect(this)">+ Connect</button>
+          </div>
+          <div class="db-peer-card">
+            <div class="db-peer-av" style="background:rgba(0,229,255,0.12);color:var(--cyan)">NJ</div>
+            <div class="db-peer-name">Nisha Jadhav</div>
+            <div class="db-peer-branch">IT Engineering · Sem 5 · SPPU</div>
+            <div class="db-peer-skills"><span class="db-peer-sk">Flutter</span><span class="db-peer-sk">Firebase</span><span class="db-peer-sk">Dart</span></div>
+            <button class="db-peer-connect" onclick="dbConnect(this)">+ Connect</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RESOURCES ── -->
+      <div class="db-pane" id="db-resources">
+        <div class="db-greeting">
+          <h2>📚 Resource Hub</h2>
+          <p>All your study material — organized by subject, semester, and college</p>
+        </div>
+        <div class="db-res-grid">
+          <div class="db-res-card r1">
+            <div class="db-res-icon" style="background:rgba(59,158,255,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 16V5a2 2 0 012-2h8a2 2 0 012 2v11M4 16h12M7 9h6M7 12.5h4" stroke="#3b9eff" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <div class="db-res-name">Lecture Notes</div>
+            <div class="db-res-meta">All 5 subjects · PDF format</div>
+            <div class="db-res-arrow">→</div>
+          </div>
+          <div class="db-res-card r2">
+            <div class="db-res-icon" style="background:rgba(168,85,247,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="#a855f7" stroke-width="1.3"/><path d="M7 7h6M7 10h6M7 13h4" stroke="#a855f7" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <div class="db-res-name">Previous Year Papers</div>
+            <div class="db-res-meta">Last 10 years · SPPU</div>
+            <div class="db-res-arrow">→</div>
+          </div>
+          <div class="db-res-card r3">
+            <div class="db-res-icon" style="background:rgba(16,245,160,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M8 2v8L4 17h12l-4-7V2M7 2h6" stroke="#10f5a0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="db-res-name">Lab Manuals</div>
+            <div class="db-res-meta">Physics, Chem, CS Labs</div>
+            <div class="db-res-arrow">→</div>
+          </div>
+          <div class="db-res-card r4">
+            <div class="db-res-icon" style="background:rgba(255,107,43,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="#ff6b2b" stroke-width="1.3"/><path d="M8.5 8l3 2-3 2V8z" fill="#ff6b2b"/></svg></div>
+            <div class="db-res-name">Video Lectures</div>
+            <div class="db-res-meta">NPTEL + YouTube</div>
+            <div class="db-res-arrow">→</div>
+          </div>
+          <div class="db-res-card r5">
+            <div class="db-res-icon" style="background:rgba(251,191,36,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="#fbbf24" stroke-width="1.3"/><path d="M7 7h6M7 10h6M7 13h4" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <div class="db-res-name">Syllabus & Units</div>
+            <div class="db-res-meta">University aligned · Sem 5</div>
+            <div class="db-res-arrow">→</div>
+          </div>
+          <div class="db-res-card r6">
+            <div class="db-res-icon" style="background:rgba(244,114,182,0.1)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3l2 4h4l-3 3 1 4-4-2.5L6 14l1-4-3-3h4L10 3z" stroke="#f472b6" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
+            <div class="db-res-name">Project Ideas</div>
+            <div class="db-res-meta">With source code · GitHub</div>
+            <div class="db-res-arrow">→</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TASKS ── -->
+      <div class="db-pane" id="db-tasks">
+        <div class="db-greeting">
+          <h2>✅ Task Manager</h2>
+          <p>All deadlines in one place — ranked by urgency</p>
+        </div>
+        <div class="db-add-task">
+          <input class="db-add-input" id="dbTaskInput" placeholder="Add a new task… e.g. Submit DSA assignment" onkeydown="if(event.key==='Enter')dbAddTask()"/>
+          <button class="db-add-btn" onclick="dbAddTask()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Add Task
+          </button>
+        </div>
+        <div class="db-section-label2">🚨 Overdue</div>
+        <div class="db-task-full" onclick="this.classList.toggle('done')">
+          <div class="db-task-full-check">✓</div>
+          <div><div class="db-task-full-title">Mathematics Assignment — Integration</div><div class="db-task-full-desc">Chapter 5 problems · Submitted last week</div></div>
+          <div class="db-task-full-right"><span class="db-task-prio high">Overdue</span><span class="db-task-due">Apr 15</span></div>
+        </div>
+        <div class="db-section-label2">📅 Due Today</div>
+        <div class="db-task-full" onclick="this.classList.toggle('done')">
+          <div class="db-task-full-check">✓</div>
+          <div><div class="db-task-full-title">DSA Assignment — Trees & Graphs</div><div class="db-task-full-desc">Chapter 7 & 8 problems · Prof. Patil</div></div>
+          <div class="db-task-full-right"><span class="db-task-prio high">High</span><span class="db-task-due">Today, 5 PM</span></div>
+        </div>
+        <div class="db-task-full" onclick="this.classList.toggle('done')">
+          <div class="db-task-full-check">✓</div>
+          <div><div class="db-task-full-title">Physics Lab Report — Pendulum Experiment</div><div class="db-task-full-desc">Observation table + graphs needed</div></div>
+          <div class="db-task-full-right"><span class="db-task-prio med">Medium</span><span class="db-task-due">Today, 6 PM</span></div>
+        </div>
+        <div class="db-section-label2">📆 This Week</div>
+        <div class="db-task-full" onclick="this.classList.toggle('done')">
+          <div class="db-task-full-check">✓</div>
+          <div><div class="db-task-full-title">Economics Case Study — Indian Budget 2025</div><div class="db-task-full-desc">2000 words · APA format · Prof. Desai</div></div>
+          <div class="db-task-full-right"><span class="db-task-prio med">Medium</span><span class="db-task-due">Apr 22</span></div>
+        </div>
+        <div class="db-task-full" onclick="this.classList.toggle('done')">
+          <div class="db-task-full-check">✓</div>
+          <div><div class="db-task-full-title">OS Mini Project — Shell Scripting</div><div class="db-task-full-desc">Bash scripts + documentation</div></div>
+          <div class="db-task-full-right"><span class="db-task-prio low">Low</span><span class="db-task-due">Apr 24</span></div>
+        </div>
+        <div id="dbExtraTasks"></div>
+      </div>
+
+    </div><!-- end db-main -->
+  </div><!-- end db-body -->
+</div><!-- end studentDashboard -->
+
+<button id="chatBtn" onclick="toggleChat()">
+  <div class="notif"></div>
+  <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+    <path d="M4 4h18v14a2 2 0 01-2 2H8l-4 4V4z" fill="#fff"/>
+    <circle cx="9" cy="11" r="1.5" fill="#ff6b2b"/>
+    <circle cx="13" cy="11" r="1.5" fill="#ff6b2b"/>
+    <circle cx="17" cy="11" r="1.5" fill="#ff6b2b"/>
+  </svg>
+</button>
+
+<div id="chatPanel">
+  <div class="chat-head">
+    <div class="chat-head-left">
+      <div class="bot-av">🎓</div>
+      <div>
+        <div class="bot-name">FixBot — CampusFix AI</div>
+        <div class="bot-status">Online · Powered by Claude</div>
+      </div>
+    </div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+
+  <!-- Quick questions -->
+  <div class="quick-qs">
+    <button class="qq" onclick="sendQuick('How does attendance tracking work?')">📊 Attendance</button>
+    <button class="qq" onclick="sendQuick('How do I find study groups?')">👥 Find Peers</button>
+    <button class="qq" onclick="sendQuick('What PYQs are available?')">📚 PYQs</button>
+    <button class="qq" onclick="sendQuick('How do I join CampusFix?')">🚀 Get Started</button>
+  </div>
+
+  <div class="chat-msgs" id="chatMsgs">
+    <!-- Welcome message -->
+  </div>
+
+  <!-- Voice overlay -->
+  <div id="voiceOverlay">
+    <div class="wave-bars">
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+    <div class="voice-label">🎤 LISTENING...</div>
+  </div>
+
+  <div class="chat-input-row">
+    <textarea id="chatInput" placeholder="Ask anything about CampusFix..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button id="voiceBtn" onclick="toggleVoice()" title="Voice Input">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <rect x="5" y="1" width="6" height="9" rx="3" stroke="currentColor" stroke-width="1.3"/>
+        <path d="M2.5 8.5a5.5 5.5 0 0011 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M8 14v1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button id="sendBtn" onclick="sendMessage()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M2 8l10-6-4 6 4 6-10-6z" fill="#fff"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+setInterval(()=>{cx+=(mx-cx)*.12;cy+=(my-cy)*.12;cur2.style.left=cx+'px';cur2.style.top=cy+'px'},16);
+document.querySelectorAll('button,a,.fc,.tg-card,.p-card,.r-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.2)';cur2.style.width='58px';cur2.style.height='58px'});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';cur2.style.width='34px';cur2.style.height='34px'});
+});
+
+// ── AURORA CANVAS ──
+const canvas=document.getElementById('auroraCanvas');
+const ctx2=canvas.getContext('2d');
+function resizeC(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+resizeC();window.addEventListener('resize',resizeC);
+const nodes=[];
+for(let i=0;i<55;i++) nodes.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.4+0.5,a:Math.random()*.35+0.08});
+function drawAurora(t){
+  ctx2.clearRect(0,0,canvas.width,canvas.height);
+  const g1=ctx2.createRadialGradient(canvas.width*.65,canvas.height*.25,0,canvas.width*.65,canvas.height*.25,canvas.width*.55);
+  g1.addColorStop(0,`rgba(2,136,209,${0.07+Math.sin(t*.0007)*.025})`);g1.addColorStop(1,'transparent');
+  ctx2.fillStyle=g1;ctx2.fillRect(0,0,canvas.width,canvas.height);
+  nodes.forEach(n=>{
+    n.x+=n.vx;n.y+=n.vy;
+    if(n.x<0)n.x=canvas.width;if(n.x>canvas.width)n.x=0;
+    if(n.y<0)n.y=canvas.height;if(n.y>canvas.height)n.y=0;
+    ctx2.beginPath();ctx2.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx2.fillStyle=`rgba(79,195,247,${n.a})`;ctx2.fill();
+  });
+  for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+    const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<110){ctx2.beginPath();ctx2.moveTo(nodes[i].x,nodes[i].y);ctx2.lineTo(nodes[j].x,nodes[j].y);ctx2.strokeStyle=`rgba(79,195,247,${0.06*(1-d/110)})`;ctx2.lineWidth=.5;ctx2.stroke()}
+  }
+  requestAnimationFrame(drawAurora);
+}
+requestAnimationFrame(drawAurora);
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll',()=>{document.getElementById('mainNav').classList.toggle('scrolled',scrollY>40)});
+
+// ── PHOTO STRIP ──
+const PHOTOS=[
+  {url:'https://images.unsplash.com/photo-1562774053-701939374585?w=400&q=75',label:'Campus Life'},
+  {url:'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&q=75',label:'Study Time'},
+  {url:'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400&q=75',label:'Graduation'},
+  {url:'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=400&q=75',label:'Lab Work'},
+  {url:'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=400&q=75',label:'Library'},
+  {url:'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=400&q=75',label:'Teamwork'},
+];
+const st=document.getElementById('stripTrack');
+[...PHOTOS,...PHOTOS].forEach(p=>{
+  const d=document.createElement('div');d.className='strip-img';
+  d.innerHTML=`<img src="${p.url}" alt="${p.label}" loading="lazy"/><div class="sil"></div><div class="strip-label">${p.label}</div>`;
+  st.appendChild(d);
+});
+
+// ── DEMO TABS ──
+function swDemo(btn,id){
+  document.querySelectorAll('.dtab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.dpane').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');document.getElementById(id).classList.add('on');
+}
+function selDay(btn,id){
+  document.querySelectorAll('.dpill').forEach(p=>p.classList.remove('on'));btn.classList.add('on');
+  ['tt-mon','tt-tue','tt-wed','tt-thu','tt-fri'].forEach(k=>{const el=document.getElementById(k);if(el)el.style.display='none'});
+  const t=document.getElementById(id);if(t)t.style.display='block';
+}
+function chip(btn){document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('on'));btn.classList.add('on')}
+
+// ── 3D CARD TILT ──
+const card=document.getElementById('card3d');
+if(card){
+  card.parentElement.addEventListener('mousemove',e=>{
+    const r=card.parentElement.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`rotateY(${x*14}deg) rotateX(${-y*10}deg)`;
+  });
+  card.parentElement.addEventListener('mouseleave',()=>{card.style.transform='rotateY(-9deg) rotateX(5deg)'});
+}
+
+// ── SCROLL REVEAL ──
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')})},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// ── STAT COUNTER ──
+function animCount(el,target,dur=1800){
+  const s=performance.now();
+  (function update(now){
+    const p=Math.min((now-s)/dur,1),e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*e);
+    if(p<1)requestAnimationFrame(update);
+  })(s);
+}
+const sro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){
+  animCount(document.getElementById('cnt1'),40);
+  animCount(document.getElementById('cnt2'),200);
+  animCount(document.getElementById('cnt3'),94);
+  animCount(document.getElementById('cnt4'),4800);
+  sro.disconnect();
+}})},{threshold:0.4});
+const cta=document.querySelector('.stat-strip');if(cta)sro.observe(cta);
+
+// ─────────────────────────────────────────────────
+// 🤖 AI CHATBOT + VOICE BOT
+// ─────────────────────────────────────────────────
+let chatOpen=false;
+let chatHistory=[];
+let isListening=false;
+let recognition=null;
+
+const SYSTEM_PROMPT=`You are FixBot, the helpful AI assistant for CampusFix — a student life platform built for Indian college students, especially in Maharashtra (Nashik, Pune, Mumbai region).
+
+CampusFix features:
+- Smart Scheduling: Timetable sync with college portals (SPPU, Mumbai University, RGPV and 50+ universities)
+- Attendance Tracker: Real-time attendance % with warnings at 78%, 75%, 70%. Calculator for "how many lectures can I miss?"
+- Resource Hub: Notes, PYQs (Previous Year Papers), lab manuals, video lectures (NPTEL, YouTube) organized by subject/semester/college
+- Peer Connect: Find study groups by branch, semester, skills
+- Task Manager: Assignment deadlines with cross-subject priority view
+- Smart Alerts: Placement drives, seminars, fee deadlines personalized to branch/year
+
+Stats: 40,000+ students, 200+ colleges, 94% satisfaction, 4,800+ issues resolved.
+Platform is free to join. No credit card needed.
+
+Be helpful, friendly, and concise. Use a little casual Indian college student language. Keep responses short (2-4 sentences max). Answer in English but sprinkle Hindi/Marathi words naturally when appropriate (like "yaar", "ekdum", "bhai"). If asked something outside CampusFix, gently redirect.`;
+
+function toggleChat(){
+  chatOpen=!chatOpen;
+  const panel=document.getElementById('chatPanel');
+  if(chatOpen){
+    panel.classList.add('open');
+    if(chatHistory.length===0) addBotMessage("Hey yaar! 👋 I'm FixBot, your CampusFix AI assistant. Attendance tensed hai? Study group dhundna hai? Kuch bhi poocho — I've got you! 🎓");
+    setTimeout(()=>document.getElementById('chatInput').focus(),400);
+  } else {
+    panel.classList.remove('open');
+  }
+}
+
+function addBotMessage(text){
+  const msgs=document.getElementById('chatMsgs');
+  const now=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const div=document.createElement('div');
+  div.className='msg bot';
+  div.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function addUserMessage(text){
+  const msgs=document.getElementById('chatMsgs');
+  const now=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const div=document.createElement('div');
+  div.className='msg user';
+  div.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showTyping(){
+  const msgs=document.getElementById('chatMsgs');
+  const div=document.createElement('div');
+  div.className='msg bot';div.id='typingIndicator';
+  div.innerHTML=`<div class="typing-dots"><span></span><span></span><span></span></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  return div;
+}
+
+async function sendMessage(){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text) return;
+  input.value='';input.style.height='auto';
+  addUserMessage(text);
+  chatHistory.push({role:'user',content:text});
+  const typing=showTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:300,
+        system:SYSTEM_PROMPT,
+        messages:chatHistory
+      })
+    });
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'Arre, kuch gadbad ho gayi. Try again yaar!';
+    typing.remove();
+    addBotMessage(reply);
+    chatHistory.push({role:'assistant',content:reply});
+    if(chatHistory.length>20) chatHistory=chatHistory.slice(-20);
+  } catch(e){
+    typing.remove();
+    addBotMessage('Network issue lag raha hai yaar! Check your connection and try again. 📡');
+  }
+}
+
+function sendQuick(text){
+  document.getElementById('chatInput').value=text;
+  sendMessage();
+}
+
+function handleKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+}
+
+function autoResize(el){
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,120)+'px';
+}
+
+// ── VOICE INPUT (Web Speech API) ──
+function toggleVoice(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    alert('Voice not supported in this browser. Try Chrome! 🎤');
+    return;
+  }
+  if(isListening){
+    recognition&&recognition.stop();
+    return;
+  }
+  const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SpeechRec();
+  recognition.lang='en-IN';
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+  recognition.onstart=()=>{
+    isListening=true;
+    document.getElementById('voiceBtn').classList.add('listening');
+    document.getElementById('voiceOverlay').classList.add('on');
+  };
+  recognition.onresult=e=>{
+    const transcript=e.results[0][0].transcript;
+    document.getElementById('chatInput').value=transcript;
+    autoResize(document.getElementById('chatInput'));
+    setTimeout(()=>sendMessage(),300);
+  };
+  recognition.onerror=()=>{stopVoice()};
+  recognition.onend=()=>{stopVoice()};
+  recognition.start();
+}
+
+function stopVoice(){
+  isListening=false;
+  document.getElementById('voiceBtn').classList.remove('listening');
+  document.getElementById('voiceOverlay').classList.remove('on');
+}
+
+// ─────────────────────────────────────────────────
+// 🎓 STUDENT DASHBOARD
+// ─────────────────────────────────────────────────
+function openDashboard(){
+  document.getElementById('studentDashboard').classList.add('open');
+  document.body.style.overflow='hidden';
+  calcSkips();
+}
+function closeDashboard(){
+  document.getElementById('studentDashboard').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function dbSwitch(btn, paneId){
+  document.querySelectorAll('.db-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.db-pane').forEach(p=>p.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const pane=document.getElementById(paneId);
+  if(pane) pane.classList.add('active');
+}
+
+function dbSwitchById(paneId){
+  // find the matching tab button and switch
+  const tab=document.querySelector(`.db-tab[onclick*="${paneId}"]`);
+  dbSwitch(tab,paneId);
+}
+
+function dbSelDay(btn, id){
+  document.querySelectorAll('.db-day-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  ['dbt-mon','dbt-tue','dbt-wed','dbt-thu','dbt-fri'].forEach(k=>{
+    const el=document.getElementById(k);if(el)el.style.display='none';
+  });
+  const t=document.getElementById(id);if(t)t.style.display='block';
+}
+
+function dbConnect(btn){
+  btn.textContent='Connected ✓';
+  btn.classList.add('connected');
+}
+
+function calcSkips(){
+  const total=parseInt(document.getElementById('calcTotal')?.value)||30;
+  const attended=parseInt(document.getElementById('calcAttended')?.value)||22;
+  const res=document.getElementById('calcResult');
+  if(!res)return;
+  if(attended>total){res.innerHTML=`⚠ Attended lectures can't exceed total. Please re-check!`;res.style.color='var(--orange)';return;}
+  const curPct=Math.round((attended/total)*100);
+  // How many more can miss to stay at 75%: attended/(total+x) >= 0.75 → x <= attended/0.75 - total
+  const canMiss=Math.max(0,Math.floor(attended/0.75 - total));
+  const needed=Math.max(0,Math.ceil(0.75*total-attended));
+  if(curPct>=75){
+    res.innerHTML=`Current: <strong style="color:var(--green)">${curPct}%</strong> — You can skip <strong style="color:var(--orange)">${canMiss} more lecture${canMiss===1?'':'s'}</strong> and still be at 75%. Stay safe yaar! 😎`;
+    res.style.color='var(--text)';
+  } else {
+    res.innerHTML=`Current: <strong style="color:#ff5555">${curPct}%</strong> — You need to attend <strong style="color:var(--orange)">${needed} more lecture${needed===1?'':'s'}</strong> to reach 75%. Bhai, class attend karo! 🙏`;
+    res.style.color='var(--text)';
+  }
+}
+
+function dbAddTask(){
+  const input=document.getElementById('dbTaskInput');
+  const text=input.value.trim();
+  if(!text)return;
+  input.value='';
+  const container=document.getElementById('dbExtraTasks');
+  const div=document.createElement('div');
+  div.className='db-task-full';
+  div.onclick=function(){this.classList.toggle('done')};
+  div.innerHTML=`<div class="db-task-full-check">✓</div>
+    <div><div class="db-task-full-title">${text}</div><div class="db-task-full-desc">Added just now</div></div>
+    <div class="db-task-full-right"><span class="db-task-prio med">New</span><span class="db-task-due">Today</span></div>`;
+  container.insertBefore(div,container.firstChild);
+}
+
+// ── FEATURE CARD STAGGER ──
+document.querySelectorAll('.fc').forEach((fc,i)=>{fc.style.transitionDelay=`${i*0.065}s`});
+
+// ── PEER SEARCH (main page) ──
+const peerSearchInput=document.querySelector('.s-input');
+const peerSearchBtn=document.querySelector('.s-btn');
+if(peerSearchInput&&peerSearchBtn){
+  function runPeerSearch(){
+    const q=peerSearchInput.value.trim().toLowerCase();
+    document.querySelectorAll('.p-card').forEach(card=>{
+      const text=card.textContent.toLowerCase();
+      card.style.display=(!q||text.includes(q))?'':'none';
+    });
+  }
+  peerSearchBtn.addEventListener('click',runPeerSearch);
+  peerSearchInput.addEventListener('keydown',e=>{if(e.key==='Enter')runPeerSearch();});
+}
+
+// ── DASHBOARD PEER SEARCH ──
+const dbPeerSearchBtn=document.querySelector('.db-search-btn');
+if(dbPeerSearchBtn){
+  dbPeerSearchBtn.addEventListener('click',()=>{
+    const q=document.getElementById('dbPeerSearch')?.value.trim().toLowerCase()||'';
+    document.querySelectorAll('.db-peer-card').forEach(card=>{
+      card.style.display=(!q||card.textContent.toLowerCase().includes(q))?'':'none';
+    });
+  });
+  document.getElementById('dbPeerSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter')dbPeerSearchBtn.click();});
+}
+
+// ── MARK ALL READ ──
+document.querySelectorAll('.db-widget-link').forEach(btn=>{
+  if(btn.textContent.trim()==='Mark all read'){
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.db-alert').forEach(a=>a.style.opacity='0.45');
+      btn.textContent='All read ✓';
+    });
+  }
+});
+
+// ── VIDEO FALLBACK (hero bg) ──
+const heroBg=document.getElementById('heroBg');
+if(heroBg){
+  heroBg.addEventListener('error',()=>{heroBg.style.display='none';});
+  // If video fails to load in 2s, hide it gracefully
+  setTimeout(()=>{if(heroBg.readyState===0)heroBg.style.display='none';},2000);
+}
+</script>
+</body>
+</html>
